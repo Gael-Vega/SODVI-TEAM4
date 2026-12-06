@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 1d3d9709eea876a4a80c94f1469e7541
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - camara: {instanceID: 0}
+  - trianguloAdvertencia: {fileID: 8362960614268146359, guid: dd39572545d5a53459072a2805ce22e2, type: 3}
+  - sombraPeriodico: {fileID: 8299607458580327216, guid: b65ea8dddf64d0543a13a2b0817f937f, type: 3}
+  - lataSpray: {fileID: 7194438533612226892, guid: 36f2ad082c4ebc84585e6bc007c29647, type: 3}
+  - raqueta: {fileID: 6164061046829841665, guid: 34b9e9837f78a2049923d47cdb2d688a, type: 3}
+  - periodico: {fileID: 1001309352453826088, guid: effab08dc8288eb43af5fcdd376fa3b7, type: 3}
+  - nubeVeneno: {fileID: 7275267390180055588, guid: 9c8e537499444ed479c6ca04897e88e9, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
