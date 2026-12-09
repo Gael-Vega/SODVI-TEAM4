@@ -1,142 +1,107 @@
-//using Unity.Tutorials.Editor.Paragraphs;
-//using UnityEngine;
-
-
-//public class Movimiento : MonoBehaviour
-//{
-
-//public float velocidad = 5;
-//private Rigidbody2D rb2D;
-
-//private float movimiento;
-//private float movimientovertical;
-
-
-
-
-
-
-//void Start()
-//{
-//  rb2D = GetComponent<Rigidbody2D>();
-
-
-//}
-
-// Update is called once per frame
-//void Update()
-//{
-
-//  movimiento = Input.GetAxisRaw("Horizontal");
-//rb2D.linearVelocity = new Vector2(movimiento * velocidad, rb2D.linearVelocity.y);
-
-//if (movimiento != 0)
-//  transform.localScale = new Vector3(Mathf.Sign(movimiento), 1, 1);
-
-
-//movimientovertical = Input.GetAxisRaw("Vertical");
-//rb2D.linearVelocity = new Vector2(rb2D.linearVelocity.x, movimientovertical * velocidad);
-
-
-
-// Controles invertidos
-
-// movimiento = Input.GetAxisRaw("Horizontal");
-// rb2D.linearVelocity = new Vector2(movimiento * velocidad, rb2D.linearVelocity.y);
-//
-//
-//movimientovertical = Input.GetAxisRaw("Vertical");
-//rb2D.linearVelocity = new Vector2(movimientovertical * velocidad, rb2D.linearVelocity.x);
-
-
-// }
-//}
-
-
-
-
-
-
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Movimiento : MonoBehaviour
 {
-    [Header("Configuracion del movimiento")]
+    [Header("Configuración del movimiento")]
     public float velocidad = 5f;
 
-    private Rigidbody2D rb2D;
+    [Header("Configuración del mando")]
+    [Range(0f, 1f)]
+    public float zonaMuerta = 0.15f;
 
-    private float movimiento;
-    private float movimientovertical;
+    private Rigidbody2D rb2D;
+    private Vector2 movimiento;
 
     // Referencia al script de efectos de la mosca.
     private EfectosMosca efectos;
 
-
-    void Start()
+    private void Start()
     {
-        // Obtenemos el Rigidbody2D de la mosca.
         rb2D = GetComponent<Rigidbody2D>();
-
-        // Obtenemos el script que controla los ataques.
         efectos = GetComponent<EfectosMosca>();
     }
 
-
-    void Update()
+    private void Update()
     {
-        // Leemos los controles WASD.
-        movimiento = Input.GetAxisRaw("Horizontal");
-        movimientovertical = Input.GetAxisRaw("Vertical");
+        if (Time.timeScale == 0f)
+        {
+            movimiento = Vector2.zero;
+            return;
+        }
 
-        // Invertimos los controles cuando la mosca
-        // recibe el impacto del periodico.
+        movimiento = Vector2.zero;
+
+        movimiento = Vector2.zero;
+
+        // Controles del teclado.
+        if (Keyboard.current != null)
+        {
+            movimiento.x =
+                (Keyboard.current.dKey.isPressed ? 1 : 0) -
+                (Keyboard.current.aKey.isPressed ? 1 : 0);
+
+            movimiento.y =
+                (Keyboard.current.wKey.isPressed ? 1 : 0) -
+                (Keyboard.current.sKey.isPressed ? 1 : 0);
+        }
+
+        // Controles del mando.
+        if (Gamepad.current != null)
+        {
+            Vector2 joystick = Gamepad.current.leftStick.ReadValue();
+
+            // El mando sustituye al teclado cuando se mueve el joystick.
+            if (joystick.magnitude > zonaMuerta)
+            {
+                movimiento = joystick;
+            }
+        }
+
+        // Evita que la velocidad diagonal sea superior.
+        movimiento = Vector2.ClampMagnitude(movimiento, 1f);
+
+        // Invertir controles si el efecto está activo.
         if (efectos != null && efectos.ControlesInvertidos)
         {
             movimiento = -movimiento;
-            movimientovertical = -movimientovertical;
         }
 
-        // Cambiamos la orientacion de la mosca.
-        if (movimiento != 0)
+        // Cambiar la dirección visual de la mosca.
+        if (movimiento.x != 0)
         {
             transform.localScale = new Vector3(
-                Mathf.Sign(movimiento),
-                1,
-                1
+                Mathf.Sign(movimiento.x),
+                1f,
+                1f
             );
         }
     }
 
-
-    void FixedUpdate()
+    private void FixedUpdate()
     {
-        // Si la partida termino, detenemos el movimiento.
+        // Detener el movimiento si el juego está pausado.
+        if (Time.timeScale == 0f)
+        {
+            rb2D.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        // Detener el movimiento si la partida terminó.
         if (efectos != null && efectos.PartidaTerminada)
         {
             rb2D.linearVelocity = Vector2.zero;
             return;
         }
 
-        // Creamos la direccion del movimiento.
-        Vector2 direccion = new Vector2(
-            movimiento,
-            movimientovertical
-        );
-
-        // Evitamos que el movimiento diagonal sea mas rapido.
-        direccion = direccion.normalized;
-
-        // Velocidad normal de la mosca.
         float multiplicador = 1f;
 
-        // Consultamos si algun ataque modifica la velocidad.
+        // Aplicar los efectos que modifican la velocidad.
         if (efectos != null)
         {
             multiplicador = efectos.MultiplicadorVelocidad;
         }
 
-        // Aplicamos el movimiento.
-        rb2D.linearVelocity = direccion * velocidad * multiplicador;
+        rb2D.linearVelocity = movimiento * velocidad * multiplicador;
     }
 }
