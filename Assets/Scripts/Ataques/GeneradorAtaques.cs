@@ -18,6 +18,10 @@ public class GeneradorAtaques : MonoBehaviour
     public GameObject nubeVenenoIzquierda;
     public GameObject nubeVenenoDerecha;
 
+    [Header("Spray")]
+    [Tooltip("Desactivado: el spray lo hace la Lata Raid que esta siempre en pantalla.")]
+    public bool incluirSpray = false;
+
     [Header("Tiempos")]
     public float tiempoAdvertencia = 2f;
     public float esperaMinima = 4f;
@@ -68,7 +72,8 @@ public class GeneradorAtaques : MonoBehaviour
 
             yield return new WaitForSeconds(espera);
 
-            int ataque = Random.Range(0, 3);
+            // 0 = raqueta, 1 = periodico, 2 = spray (solo si incluirSpray esta activado)
+            int ataque = Random.Range(0, incluirSpray ? 3 : 2);
 
             if (ataque == 0)
             {
