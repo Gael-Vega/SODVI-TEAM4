@@ -1273,10 +1273,11 @@ MonoBehaviour:
   periodico: {fileID: 1001309352453826088, guid: effab08dc8288eb43af5fcdd376fa3b7, type: 3}
   nubeVenenoIzquierda: {fileID: 0}
   nubeVenenoDerecha: {fileID: 0}
+  personaje: {fileID: 7878350319919725888}
   incluirSpray: 0
-  tiempoAdvertencia: 2
-  esperaMinima: 4
-  esperaMaxima: 8
+  tiempoAdvertencia: 1
+  esperaMinima: 0.8
+  esperaMaxima: 2
   margenBorde: 1
 --- !u!114 &626877083
 MonoBehaviour:
@@ -1291,8 +1292,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GeneradorMonedas
   prefabMoneda: {fileID: 2243674298804460612, guid: eaf099bc52758ac43ba58621a4caa042, type: 3}
-  tiempoMinimo: 2
-  tiempoMaximo: 4
+  tiempoMinimo: 1
+  tiempoMaximo: 3
   margenVertical: 1
 --- !u!1 &688069833
 GameObject:
@@ -2022,7 +2023,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.86415094, g: 0.14837307, b: 0.55678153, a: 1}
     m_PressedColor: {r: 0.9547169, g: 0.38220647, b: 0.048636444, a: 1}
     m_SelectedColor: {r: 0.32441357, g: 0.11996433, b: 0.7660377, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.16099632, g: 1, b: 0, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4015,6 +4016,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Periodico
       objectReference: {fileID: 0}
+    - target: {fileID: 7106514193382137956, guid: effab08dc8288eb43af5fcdd376fa3b7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -258288801013653374, guid: b10b91b9a43eb774cacb61035fb074f0, type: 3}
+    - target: {fileID: 7106514193382137956, guid: effab08dc8288eb43af5fcdd376fa3b7, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -4405,6 +4414,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ContadorMonedas
   monedas: 0
   textoMonedas: {fileID: 1840832714}
+--- !u!4 &7878350319919725888 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8069587655098208781, guid: e55e2b7cc25440f4aa7dd5473a80e5f3, type: 3}
+  m_PrefabInstance: {fileID: 1386734834450630885}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8578166622611907228
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: MenuGameOverAplastada
     originalName: 
-    pivot: {x: 0.46547884, y: 0}
+    pivot: {x: -0.30081305, y: -0.16780822}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 898
-      height: 654
+      width: 369
+      height: 292
     spriteID: 91641b3bd43d4c34dbe2e931dc1af5e1
     spriteBone: []
     spriteOutline: []
@@ -167,10 +167,10 @@ ScriptedImporter:
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 62
-        y: 0
-        width: 898
-        height: 654
+        x: 591
+        y: 49
+        width: 369
+        height: 292
       spriteId: 91641b3bd43d4c34dbe2e931dc1af5e1
     linkedCells: []
     tileCells: []
@@ -180,5 +180,5 @@ ScriptedImporter:
   platformSettings: []
   generatePhysicsShape: 0
   secondarySpriteTextures: []
-  previousTextureSize: {x: 1024, y: 1024}
+  previousTextureSize: {x: 512, y: 512}
   canvasSize: {x: 960, y: 540}

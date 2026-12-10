@@ -97,8 +97,8 @@ MonoBehaviour:
   tipoAtaque: 0
   destruirAlImpactar: 1
   usarVentanaDanio: 1
-  inicioDanio: 2.42
-  finDanio: 2.92
+  inicioDanio: 0.75
+  finDanio: 1.91
 --- !u!114 &3930677309930476197
 MonoBehaviour:
   m_ObjectHideFlags: 0

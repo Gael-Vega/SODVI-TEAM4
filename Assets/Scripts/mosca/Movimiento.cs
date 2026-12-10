@@ -45,22 +45,15 @@ public class Movimiento : MonoBehaviour
                 (Keyboard.current.wKey.isPressed ? 1 : 0) -
                 (Keyboard.current.sKey.isPressed ? 1 : 0);
         }
-        Debug.Log(Keyboard.current);
-        Debug.Log("A: " + Keyboard.current.aKey.isPressed);
-        Debug.Log("D: " + Keyboard.current.dKey.isPressed);
-        Debug.Log("W: " + Keyboard.current.wKey.isPressed);
-        Debug.Log("S: " + Keyboard.current.sKey.isPressed);
-
-        // Controles del mando.
-        Debug.Log(Gamepad.current);
-        /*if (Gamepad.current != null && Gamepad.current.added)
+                    
+        if (Gamepad.current != null && Gamepad.current.added)
         {
             Vector2 joystick = Gamepad.current.leftStick.ReadValue();
 
             if (joystick.magnitude > zonaMuerta)
             movimiento = joystick;
         }
-        */
+        
 
         // Evita que la velocidad diagonal sea superior.
         movimiento = Vector2.ClampMagnitude(movimiento, 1f);
@@ -106,6 +99,8 @@ public class Movimiento : MonoBehaviour
             multiplicador = efectos.MultiplicadorVelocidad;
         }
 
-        rb2D.linearVelocity = movimiento * velocidad * multiplicador;
+        float velocidadHorizontal = movimiento.x < 0 ? velocidad * 1.15f : velocidad;
+
+        rb2D.linearVelocity = new Vector2(movimiento.x * velocidadHorizontal * multiplicador, movimiento.y * velocidad * multiplicador);
     }
 }

@@ -18,14 +18,17 @@ public class GeneradorAtaques : MonoBehaviour
     public GameObject nubeVenenoIzquierda;
     public GameObject nubeVenenoDerecha;
 
+    [Header("Personaje")]
+    public Transform personaje;
+
     [Header("Spray")]
     [Tooltip("Desactivado: el spray lo hace la Lata Raid que esta siempre en pantalla.")]
     public bool incluirSpray = false;
 
     [Header("Tiempos")]
-    public float tiempoAdvertencia = 2f;
-    public float esperaMinima = 4f;
-    public float esperaMaxima = 8f;
+    public float tiempoAdvertencia = 1f;
+    public float esperaMinima = 0.8f;
+    public float esperaMaxima = 1.5f;
 
     [Header("Altura de los ataques")]
     public float margenBorde = 0.5f;
@@ -141,8 +144,8 @@ public class GeneradorAtaques : MonoBehaviour
     {
         yield return new WaitForSeconds(tiempoAdvertencia);
 
-        // Centro de la pantalla
-        float x = (izquierda + derecha) / 2f;
+        // Obtener la posición actual del personaje
+        float x = personaje.position.x;
         float y = (arriba + abajo) / 2f;
 
         Vector3 posicionPeriodico = new Vector3(x, y, 0);
@@ -164,22 +167,34 @@ public class GeneradorAtaques : MonoBehaviour
 
         // Ajustar el tamaño a la pantalla
         SpriteRenderer sprite =
-            ataque.GetComponent<SpriteRenderer>();
+    ataque.GetComponent<SpriteRenderer>();
 
-        if (sprite != null)
+    if (sprite != null && sprite.sprite != null)
+    {
+        float alturaCamara = arriba - abajo;
+        float alturaDeseada = alturaCamara * 0.75f;
+
+        float alturaOriginal = sprite.bounds.size.y;
+
+        if (alturaOriginal > 0.001f)
         {
-            float alturaCamara = arriba - abajo;
-            float alturaDeseada = alturaCamara * 0.75f;
-
-            float escala = alturaDeseada / sprite.bounds.size.y;
+            float escala = alturaDeseada / alturaOriginal;
 
             ataque.transform.localScale *= escala;
         }
+        else
+        {
+            Debug.LogError("El sprite del periódico tiene altura 0.");
+        }
+    }
+    else
+    {
+        Debug.LogError("El periódico no tiene SpriteRenderer o no tiene un sprite asignado.");
+    }
 
         // Esperar a que termine la animación
-        yield return new WaitForSeconds(3.33f);
+        yield return new WaitForSeconds(2.33f);
 
-        // Destruir el periódico
         Destroy(ataque);
     }
 
