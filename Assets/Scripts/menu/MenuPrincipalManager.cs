@@ -23,10 +23,15 @@ public class MenuPrincipalManager : MonoBehaviour
         Time.timeScale = 1f;
 
         if (panelInstrucciones != null)
-        {
             panelInstrucciones.SetActive(false);
+
+        // Reproducir musica del menu principal.
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ReproducirMenuPrincipal();
         }
     }
+
 
     public void Jugar()
     {
@@ -76,3 +81,5 @@ public class MenuPrincipalManager : MonoBehaviour
         Debug.Log("Cerrando juego");
     }
 }
+
+

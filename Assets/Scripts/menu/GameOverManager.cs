@@ -23,16 +23,19 @@ public class GameOverManager : MonoBehaviour
 
     public void MostrarGameOver()
     {
-        // Evitar que se active varias veces
-        if (juegoTerminado)
-            return;
+        if (juegoTerminado) return;
 
         juegoTerminado = true;
 
-        // Mostrar el menu
         panelGameOver.SetActive(true);
 
-        // Detener la partida
+        // Detener la musica de persecucion
+        // y reproducir la musica del menu principal.
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ReproducirMenuPrincipal();
+        }
+
         Time.timeScale = 0f;
     }
 
@@ -67,5 +70,6 @@ public class GameOverManager : MonoBehaviour
         Debug.Log("Saliendo del juego");
     }
 }
+
 
 

@@ -67,6 +67,12 @@ public class PausaMenu : MonoBehaviour
     {
         Time.timeScale = 0f;
 
+        // Reproducir musica del menu de pausa.
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ReproducirMusicaPausa();
+        }
+
         opcionesBoton.SetActive(false);
         pausaPanel.SetActive(true);
 
@@ -80,6 +86,12 @@ public class PausaMenu : MonoBehaviour
     public void ReanudarJuego()
     {
         Time.timeScale = 1f;
+
+        // Detener musica de pausa y continuar la musica del juego.
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.ReanudarMusicaJuego();
+        }
 
         opcionesBoton.SetActive(true);
         pausaPanel.SetActive(false);
@@ -102,3 +114,5 @@ public class PausaMenu : MonoBehaviour
         Application.Quit();
     }
 }
+
+

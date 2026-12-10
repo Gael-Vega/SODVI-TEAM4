@@ -31,9 +31,16 @@ public class Moneda : MonoBehaviour
         {
             contador.AgregarMoneda();
 
+            // Reproducir sonido al recoger la moneda.
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.ReproducirMoneda();
+            }
+
             Destroy(gameObject);
         }
     }
 }
+
 
 
