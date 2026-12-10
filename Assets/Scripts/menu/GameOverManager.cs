@@ -67,3 +67,5 @@ public class GameOverManager : MonoBehaviour
         Debug.Log("Saliendo del juego");
     }
 }
+
+
