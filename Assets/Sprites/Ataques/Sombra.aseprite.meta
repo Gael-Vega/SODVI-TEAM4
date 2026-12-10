@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 94a79855e427aa147aa6360ee7ea95b9
+guid: c24f36e58a28cca4abba5732e993e237
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -139,7 +139,7 @@ ScriptedImporter:
       y: 4
       width: 48
       height: 41
-    spriteID: b37cc94fc7c841847867f29952350f56
+    spriteID: ded872f5ce0b6aa4aae5111f5d65d7c4
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -160,7 +160,7 @@ ScriptedImporter:
       y: 280
       width: 90
       height: 69
-    spriteID: 6e9b5a32af41ed841973b39ee57391bf
+    spriteID: f2e62e64f7b829046b13a9fa17b04a93
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -181,7 +181,7 @@ ScriptedImporter:
       y: 163
       width: 140
       height: 109
-    spriteID: 3c59a108b79ef0b4fad777a319fd922b
+    spriteID: 2d4bf0934c123034b909eb6e6a03efaa
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -202,7 +202,7 @@ ScriptedImporter:
       y: 4
       width: 186
       height: 151
-    spriteID: d752b3dd276e0594baa74ad8d71c4e03
+    spriteID: 4f9102e3305f0ae4289ec93b98f17f2b
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -234,7 +234,7 @@ ScriptedImporter:
         y: 0
         width: 48
         height: 41
-      spriteId: b37cc94fc7c841847867f29952350f56
+      spriteId: ded872f5ce0b6aa4aae5111f5d65d7c4
     - name: Frame_1
       frameIndex: 1
       additiveSortOrder: 0
@@ -243,7 +243,7 @@ ScriptedImporter:
         y: 0
         width: 90
         height: 69
-      spriteId: 6e9b5a32af41ed841973b39ee57391bf
+      spriteId: f2e62e64f7b829046b13a9fa17b04a93
     - name: Frame_2
       frameIndex: 2
       additiveSortOrder: 0
@@ -252,7 +252,7 @@ ScriptedImporter:
         y: 0
         width: 140
         height: 109
-      spriteId: 3c59a108b79ef0b4fad777a319fd922b
+      spriteId: 2d4bf0934c123034b909eb6e6a03efaa
     - name: Frame_3
       frameIndex: 3
       additiveSortOrder: 0
@@ -261,7 +261,7 @@ ScriptedImporter:
         y: 0
         width: 186
         height: 151
-      spriteId: d752b3dd276e0594baa74ad8d71c4e03
+      spriteId: 4f9102e3305f0ae4289ec93b98f17f2b
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
