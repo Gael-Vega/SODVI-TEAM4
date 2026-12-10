@@ -8,7 +8,7 @@ public class GeneradorAtaques : MonoBehaviour
 
     [Header("Advertencias")]
     public GameObject trianguloAdvertencia;
-    public GameObject sombraPeriodico;
+    //public GameObject sombraPeriodico;
     public GameObject lataSpray;
 
     [Header("Ataques")]
@@ -132,32 +132,13 @@ public class GeneradorAtaques : MonoBehaviour
 
     IEnumerator AtaquePeriodico()
     {
-        float x = Random.Range(
-            izquierda + 1f,
-            derecha - 1f
-        );
-
-        Vector3 posicionSombra = new Vector3(
-            x,
-            abajo + 0.5f,
-            0
-        );
-
-        GameObject sombra = Instantiate(
-            sombraPeriodico,
-            posicionSombra,
-            Quaternion.identity
-        );
-
         yield return new WaitForSeconds(tiempoAdvertencia);
 
-        Destroy(sombra);
+        // Centro de la pantalla
+        float x = (izquierda + derecha) / 2f;
+        float y = (arriba + abajo) / 2f;
 
-        Vector3 posicionPeriodico = new Vector3(
-            x,
-            arriba + margenBorde,
-            0
-        );
+        Vector3 posicionPeriodico = new Vector3(x, y, 0);
 
         GameObject ataque = Instantiate(
             periodico,
@@ -165,13 +146,34 @@ public class GeneradorAtaques : MonoBehaviour
             Quaternion.identity
         );
 
+        // Desactivar desplazamiento
         MovimientoAtaque movimiento =
             ataque.GetComponent<MovimientoAtaque>();
 
         if (movimiento != null)
         {
-            movimiento.direccion = Vector2.down;
+            movimiento.desplazarse = false;
         }
+
+        // Ajustar el tamaño a la pantalla
+        SpriteRenderer sprite =
+            ataque.GetComponent<SpriteRenderer>();
+
+        if (sprite != null)
+        {
+            float alturaCamara = arriba - abajo;
+            float alturaDeseada = alturaCamara * 0.75f;
+
+            float escala = alturaDeseada / sprite.bounds.size.y;
+
+            ataque.transform.localScale *= escala;
+        }
+
+        // Esperar a que termine la animación
+        yield return new WaitForSeconds(3.33f);
+
+        // Destruir el periódico
+        Destroy(ataque);
     }
 
     // --------------------------------
@@ -217,5 +219,3 @@ public class GeneradorAtaques : MonoBehaviour
         }
     }
 }
-
-

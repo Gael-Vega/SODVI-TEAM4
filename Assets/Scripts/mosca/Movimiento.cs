@@ -45,18 +45,22 @@ public class Movimiento : MonoBehaviour
                 (Keyboard.current.wKey.isPressed ? 1 : 0) -
                 (Keyboard.current.sKey.isPressed ? 1 : 0);
         }
+        Debug.Log(Keyboard.current);
+        Debug.Log("A: " + Keyboard.current.aKey.isPressed);
+        Debug.Log("D: " + Keyboard.current.dKey.isPressed);
+        Debug.Log("W: " + Keyboard.current.wKey.isPressed);
+        Debug.Log("S: " + Keyboard.current.sKey.isPressed);
 
         // Controles del mando.
-        if (Gamepad.current != null)
+        Debug.Log(Gamepad.current);
+        /*if (Gamepad.current != null && Gamepad.current.added)
         {
             Vector2 joystick = Gamepad.current.leftStick.ReadValue();
 
-            // El mando sustituye al teclado cuando se mueve el joystick.
             if (joystick.magnitude > zonaMuerta)
-            {
-                movimiento = joystick;
-            }
+            movimiento = joystick;
         }
+        */
 
         // Evita que la velocidad diagonal sea superior.
         movimiento = Vector2.ClampMagnitude(movimiento, 1f);
