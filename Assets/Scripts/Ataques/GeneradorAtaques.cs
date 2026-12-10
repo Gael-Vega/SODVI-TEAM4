@@ -9,12 +9,14 @@ public class GeneradorAtaques : MonoBehaviour
     [Header("Advertencias")]
     public GameObject trianguloAdvertencia;
     //public GameObject sombraPeriodico;
-    public GameObject lataSpray;
+    public GameObject lataSprayIzquierda;
+    public GameObject lataSprayDerecha;
 
     [Header("Ataques")]
     public GameObject raqueta;
     public GameObject periodico;
-    public GameObject nubeVeneno;
+    public GameObject nubeVenenoIzquierda;
+    public GameObject nubeVenenoDerecha;
 
     [Header("Tiempos")]
     public float tiempoAdvertencia = 2f;
@@ -192,8 +194,18 @@ public class GeneradorAtaques : MonoBehaviour
 
         Vector3 posicion = new Vector3(x, y, 0);
 
+        // Seleccionar los objetos según el lado de aparición
+        GameObject lataSeleccionada = vieneIzquierda
+            ? lataSprayIzquierda
+            : lataSprayDerecha;
+
+        GameObject nubeSeleccionada = vieneIzquierda
+            ? nubeVenenoIzquierda
+            : nubeVenenoDerecha;
+
+        // Crear la lata correspondiente
         GameObject lata = Instantiate(
-            lataSpray,
+            lataSeleccionada,
             posicion,
             Quaternion.identity
         );
@@ -202,12 +214,14 @@ public class GeneradorAtaques : MonoBehaviour
 
         Destroy(lata);
 
+        // Crear la nube correspondiente
         GameObject nube = Instantiate(
-            nubeVeneno,
+            nubeSeleccionada,
             posicion,
             Quaternion.identity
         );
 
+        // Configurar la dirección del movimiento
         MovimientoAtaque movimiento =
             nube.GetComponent<MovimientoAtaque>();
 
