@@ -3,6 +3,7 @@ using UnityEngine;
 public class MovimientoAtaque : MonoBehaviour
 {
     [Header("Movimiento")]
+    public bool desplazarse = true;
     public Vector2 direccion = Vector2.left;
     public float velocidad = 5f;
     public float tiempoVida = 5f;
@@ -30,11 +31,12 @@ public class MovimientoAtaque : MonoBehaviour
 
     void Update()
     {
+        if (!desplazarse)
+            return;
+
         transform.Translate(
             direccion * velocidad * Time.deltaTime,
             Space.World
         );
     }
 }
-
-

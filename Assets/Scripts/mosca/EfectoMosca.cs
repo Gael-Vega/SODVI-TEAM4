@@ -1,22 +1,3 @@
-//using UnityEngine;
-
-//public class EfectoMosca : MonoBehaviour
-//{
-// Start is called once before the first execution of Update after the MonoBehaviour is created
-//void Start()
-//  {
-
-//}
-
-// Update is called once per frame
-//void Update()
-//{
-
-//}
-//}
-
-
-
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
@@ -38,116 +19,128 @@ public class EfectosMosca : MonoBehaviour
     [Header("Accion al terminar la electrocucion")]
     public UnityEvent alTerminarElectrocucion;
 
-    // Indica si los controles estan invertidos.
     public bool ControlesInvertidos { get; private set; }
-
-    // Indica cuanto se modifica la velocidad.
     public float MultiplicadorVelocidad { get; private set; } = 1f;
-
-    // Indica si la partida termino.
     public bool PartidaTerminada { get; private set; }
 
-    // Evita recibir dos efectos simultaneamente.
     private bool recibiendoEfecto = false;
+    private int impactosPeriodico = 0;
 
+    private Coroutine efectoActual;
 
-    // ==========================================
-    // ATAQUE 1: PERIODICO
-    // ==========================================
+    // PERIODICO
 
     public void RecibirPeriodico()
     {
-        if (recibiendoEfecto || PartidaTerminada)
+        if (PartidaTerminada)
             return;
 
-        StartCoroutine(EfectoPeriodico());
+        impactosPeriodico++;
+
+        // Tercer impacto: aplastamiento inmediato
+        if (impactosPeriodico >= 3)
+        {
+            PartidaTerminada = true;
+
+            if (efectoActual != null)
+                StopCoroutine(efectoActual);
+
+            recibiendoEfecto = false;
+            ControlesInvertidos = false;
+            MultiplicadorVelocidad = 1f;
+
+            animator.SetTrigger("aplastar");
+
+            StartCoroutine(FinAplastamiento());
+            return;
+        }
+
+        // Evita acumular efectos simultaneos
+        if (recibiendoEfecto)
+            return;
+
+        efectoActual = StartCoroutine(EfectoPeriodico());
     }
 
     private IEnumerator EfectoPeriodico()
     {
         recibiendoEfecto = true;
 
-        // Activa la animacion de impacto.
         animator.SetTrigger("impactoPeriodico");
 
-        // Espera a que termine el impacto.
         yield return new WaitForSeconds(duracionImpactoPeriodico);
 
-        // Invierte los controles.
         ControlesInvertidos = true;
 
-        // Espera los 10 segundos.
         yield return new WaitForSeconds(duracionInvertido);
 
-        // Recupera los controles normales.
         ControlesInvertidos = false;
 
-        // Regresa a la animacion normal.
         animator.SetTrigger("finInvertido");
 
         recibiendoEfecto = false;
+        efectoActual = null;
     }
 
+    private IEnumerator FinAplastamiento()
+    {
+        yield return new WaitForSeconds(1.5f);
 
-    // ==========================================
-    // ATAQUE 2: RAQUETA ELECTRICA
-    // ==========================================
+        alTerminarElectrocucion.Invoke();
+    }
+
+    // RAQUETA ELECTRICA
 
     public void RecibirRaqueta()
     {
         if (PartidaTerminada)
             return;
 
-        // Marca el final de la partida.
         PartidaTerminada = true;
 
-        // Activa la animacion de electrocucion.
-        animator.SetTrigger("ataqueRaqueta");
+        if (efectoActual != null)
+            StopCoroutine(efectoActual);
 
-        // Espera a que termine la animacion.
-        StartCoroutine(FinElectrocucion());
+        animator.SetTrigger("ataqueRaqueta");
+    }
+
+    public void FinalizarElectrocucion()
+    {
+        alTerminarElectrocucion.Invoke();
     }
 
     private IEnumerator FinElectrocucion()
     {
         yield return new WaitForSeconds(duracionElectrocucion);
 
-        // Ejecuta el evento de Game Over.
         alTerminarElectrocucion.Invoke();
     }
 
-
-    // ==========================================
-    // ATAQUE 3: INSECTICIDA
-    // ==========================================
+    // VENENO
 
     public void RecibirVeneno()
     {
         if (recibiendoEfecto || PartidaTerminada)
             return;
 
-        StartCoroutine(EfectoVeneno());
+        efectoActual = StartCoroutine(EfectoVeneno());
     }
 
     private IEnumerator EfectoVeneno()
     {
         recibiendoEfecto = true;
 
-        // Activa la animacion de mareo.
         animator.SetTrigger("nubeVeneno");
 
-        // Reduce la velocidad al 65 por ciento.
         MultiplicadorVelocidad = multiplicadorVeneno;
 
-        // Espera los 7 segundos.
         yield return new WaitForSeconds(duracionVeneno);
 
-        // Recupera la velocidad normal.
         MultiplicadorVelocidad = 1f;
 
-        // Regresa a la animacion normal.
         animator.SetTrigger("finVeneno");
 
         recibiendoEfecto = false;
+        efectoActual = null;
     }
 }
