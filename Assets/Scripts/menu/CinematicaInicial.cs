@@ -48,6 +48,9 @@ public class CinematicaInicial : MonoBehaviour
     public float distanciaCaminando = 0.25f;
     [Tooltip("Ajuste al cambiar de 'escapando' a 'moscaVol' para que no brinque (unidades).")]
     public Vector2 ajusteVuelo = new Vector2(0.55f, 0.15f);
+    [Tooltip("Cuadro del hombre en el que aparece el periodico. -1 = automatico: " +
+             "Aseprite solo exporta los cuadros con dibujo (los ultimos 4), asi que van al final.")]
+    public int primerCuadroGolpe = -1;
     [Tooltip("Cuadro del hombre en el que la mosca se da cuenta y escapa (empieza en 0).")]
     public int cuadroHombreSusto = 8;
     [Tooltip("Velocidad con la que la mosca sale volando de la pantalla.")]
@@ -251,10 +254,15 @@ public class CinematicaInicial : MonoBehaviour
                 hombre.sprite = cuadrosHombre[i];
 
             // El periodico va en otro archivo con los mismos cuadros
-            // (los cuadros vacios no tienen sprite: en esos no se ve el periodico)
-            if (golpe != null && cuadrosGolpe != null)
+            // El archivo del periodico solo trae los cuadros con dibujo
+            // (Frame_0 = cuadro 19 de la animacion), asi que se alinean al final.
+            if (golpe != null && cuadrosGolpe != null && cuadrosGolpe.Length > 0)
             {
-                Sprite g = i < cuadrosGolpe.Length ? cuadrosGolpe[i] : null;
+                int inicio = primerCuadroGolpe >= 0
+                    ? primerCuadroGolpe
+                    : cuadrosHombre.Length - cuadrosGolpe.Length;
+                int k = i - inicio;
+                Sprite g = (k >= 0 && k < cuadrosGolpe.Length) ? cuadrosGolpe[k] : null;
                 golpe.enabled = g != null;
                 if (g != null)
                     golpe.sprite = g;
