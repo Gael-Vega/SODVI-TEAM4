@@ -2133,7 +2133,7 @@ MonoBehaviour:
   duracionIntro: 2
   panelInstrucciones: {fileID: 421490829}
   botonesMenu: {fileID: 152677922}
-  nombreEscenaJuego: Juego
+  nombreEscenaJuego: CinematicaInicial
 --- !u!1 &1405342777
 GameObject:
   m_ObjectHideFlags: 0
