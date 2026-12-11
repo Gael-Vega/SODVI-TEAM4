@@ -5,7 +5,7 @@ public class MovimientoAtaque : MonoBehaviour
     [Header("Movimiento")]
     public bool desplazarse = true;
     public Vector2 direccion = Vector2.left;
-    public float velocidad = 5f;
+    public float velocidad = 2.5f;
     public float tiempoVida = 5f;
 
     [Header("Orientacion")]
@@ -16,7 +16,7 @@ public class MovimientoAtaque : MonoBehaviour
     public bool seguirObjetivo = false;
     public Transform objetivo;
     [Tooltip("Que tan rapido gira hacia la mosca. Mas alto = la sigue mas pegada.")]
-    public float velocidadGiro = 4f;
+    public float velocidadGiro = 2.5f;
     [Tooltip("Segundos que la persigue. Despues sigue derecho para que se pueda esquivar. 0 = siempre.")]
     public float tiempoSeguimiento = 2f;
 
