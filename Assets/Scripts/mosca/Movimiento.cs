@@ -16,10 +16,18 @@ public class Movimiento : MonoBehaviour
     // Referencia al script de efectos de la mosca.
     private EfectosMosca efectos;
 
+    // Animator de la mosca: con W / S (o el stick hacia arriba/abajo) sale la animacion de burbujas.
+    private Animator animador;
+    private static readonly int ParamBurbujas = Animator.StringToHash("burbujas");
+
     private void Start()
     {
         rb2D = GetComponent<Rigidbody2D>();
         efectos = GetComponent<EfectosMosca>();
+
+        animador = efectos != null && efectos.animator != null
+            ? efectos.animator
+            : GetComponentInChildren<Animator>();
     }
 
     private void Update()
@@ -29,8 +37,6 @@ public class Movimiento : MonoBehaviour
             movimiento = Vector2.zero;
             return;
         }
-
-        movimiento = Vector2.zero;
 
         movimiento = Vector2.zero;
 
@@ -62,6 +68,14 @@ public class Movimiento : MonoBehaviour
         if (efectos != null && efectos.ControlesInvertidos)
         {
             movimiento = -movimiento;
+        }
+
+        // Burbujas al moverse arriba o abajo (W / S)
+        if (animador != null)
+        {
+            bool vertical = Mathf.Abs(movimiento.y) > 0.01f &&
+                (efectos == null || !efectos.PartidaTerminada);
+            animador.SetBool(ParamBurbujas, vertical);
         }
 
         // Cambiar la dirección visual de la mosca.
