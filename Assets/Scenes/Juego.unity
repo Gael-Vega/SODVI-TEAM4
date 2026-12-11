@@ -1270,6 +1270,11 @@ MonoBehaviour:
   lataSprayIzquierda: {fileID: 0}
   lataSprayDerecha: {fileID: 0}
   raqueta: {fileID: 6164061046829841665, guid: 34b9e9837f78a2049923d47cdb2d688a, type: 3}
+  escalaRaqueta: 1.8
+  inicioGolpeRaqueta: 0.57
+  finGolpeRaqueta: 0.9
+  duracionRaqueta: 2.3
+  zonaGolpeRaqueta: 0.5
   periodico: {fileID: 1001309352453826088, guid: effab08dc8288eb43af5fcdd376fa3b7, type: 3}
   nubeVenenoIzquierda: {fileID: 0}
   nubeVenenoDerecha: {fileID: 0}
@@ -4428,6 +4433,7 @@ MonoBehaviour:
   duracionInvertido: 8
   duracionVeneno: 6
   duracionElectrocucion: 1.5
+  respaldoGameOver: 3.5
   gravedadQuemadura: 2
   duracionCaida: 2
   multiplicadorVeneno: 0.5

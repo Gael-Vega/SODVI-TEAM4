@@ -30,8 +30,8 @@ Transform:
   m_GameObject: {fileID: 6164061046829841665}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.52, y: -2.33, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.80393, y: -0.94492, z: 0}
+  m_LocalScale: {x: 1.2719808, y: 1.2719808, z: 1.2719808}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -169,6 +169,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AtaqueMosca
   tipoAtaque: 1
   destruirAlImpactar: 1
+  usarVentanaDanio: 0
+  inicioDanio: 0.25
+  finDanio: 0.92
 --- !u!114 &7134146726733236917
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -181,7 +184,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ef1809f3f9aa224da1d1db1f33c45a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovimientoAtaque
+  desplazarse: 1
   direccion: {x: -1, y: 0}
   velocidad: 5
   tiempoVida: 5
   voltearHorizontalmente: 1
+  seguirObjetivo: 0
+  objetivo: {fileID: 0}
+  velocidadGiro: 4
+  tiempoSeguimiento: 2
