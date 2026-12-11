@@ -36,9 +36,9 @@ public class GeneradorAtaques : MonoBehaviour
     public bool incluirSpray = false;
 
     [Header("Tiempos")]
-    public float tiempoAdvertencia = 1f;
-    public float esperaMinima = 0.8f;
-    public float esperaMaxima = 1.5f;
+    public float tiempoAdvertencia = 1.5f;
+    public float esperaMinima = 3.5f;
+    public float esperaMaxima = 5.5f;
 
     [Header("Altura de los ataques")]
     public float margenBorde = 0.5f;
