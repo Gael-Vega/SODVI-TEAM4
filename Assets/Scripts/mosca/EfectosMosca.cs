@@ -8,7 +8,7 @@ public class EfectosMosca : MonoBehaviour
     public Animator animator;
 
     [Header("Duracion de los efectos")]
-    public float duracionImpactoPeriodico = 0.30f;
+    public float duracionImpactoPeriodico = 0.10f;
     public float duracionInvertido = 10f;
     public float duracionVeneno = 7f;
     public float duracionElectrocucion = 1.5f;
