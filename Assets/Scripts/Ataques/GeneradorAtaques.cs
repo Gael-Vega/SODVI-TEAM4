@@ -20,6 +20,10 @@ public class GeneradorAtaques : MonoBehaviour
     public float velocidadRaqueta = 3.5f;
     [Tooltip("Que tan rapido gira hacia la mosca. Bajo = movimiento suave.")]
     public float giroRaqueta = 1.5f;
+    [Tooltip("Segundos que persigue a la mosca antes de dar el golpe.")]
+    public float persecucionRaqueta = 1.6f;
+    [Tooltip("Segundos que dura la raqueta (la animacion completa dura 2.25).")]
+    public float duracionRaqueta = 2.3f;
     public GameObject periodico;
     public GameObject nubeVenenoIzquierda;
     public GameObject nubeVenenoDerecha;
@@ -155,7 +159,11 @@ public class GeneradorAtaques : MonoBehaviour
             movimiento.seguirObjetivo = true;
             movimiento.velocidad = velocidadRaqueta;
             movimiento.velocidadGiro = giroRaqueta;
+            movimiento.tiempoSeguimiento = persecucionRaqueta;
         }
+
+        // Se quita al terminar la animacion para que no quede invisible pegando
+        Destroy(ataque, duracionRaqueta);
     }
 
     float AlturaMosca()
