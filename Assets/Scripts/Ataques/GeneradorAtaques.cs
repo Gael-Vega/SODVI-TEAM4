@@ -231,15 +231,6 @@ public class GeneradorAtaques : MonoBehaviour
         Destroy(ataque, recorrido / Mathf.Max(velocidadRaqueta, 0.1f) + 0.2f);
     }
 
-    Vector3 AvisoPeriodico()
-    {
-        return new Vector3(
-            Mathf.Clamp(personaje.position.x, izquierda + margenBorde, derecha - margenBorde),
-            arriba - margenBorde,
-            0f
-        );
-    }
-
     Vector3 PosicionMosca()
     {
         return new Vector3(
@@ -256,22 +247,8 @@ public class GeneradorAtaques : MonoBehaviour
 
     IEnumerator AtaquePeriodico()
     {
-        // Aviso arriba de la pantalla, siguiendo a la mosca de izquierda a derecha
-        GameObject advertencia = null;
-        if (trianguloAdvertencia != null)
-            advertencia = Instantiate(trianguloAdvertencia, AvisoPeriodico(), Quaternion.identity);
-
-        float t = 0f;
-        while (t < tiempoAdvertencia)
-        {
-            t += Time.deltaTime;
-            if (advertencia != null)
-                advertencia.transform.position = AvisoPeriodico();
-            yield return null;
-        }
-
-        if (advertencia != null)
-            Destroy(advertencia);
+        // El periodico no tiene aviso (el aviso es solo para la raqueta)
+        yield return new WaitForSeconds(tiempoAdvertencia);
 
         if (MoscaPerdio())
             yield break;

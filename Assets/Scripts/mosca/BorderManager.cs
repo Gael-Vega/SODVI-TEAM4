@@ -1,33 +1,74 @@
 using UnityEngine;
 
+// Mantiene a la mosca dentro de la pantalla.
+// Trabaja con el Rigidbody2D (en FixedUpdate) para no pelear con la fisica:
+// antes movia el transform en LateUpdate y, con la interpolacion activada,
+// la mosca temblaba o se salia un poco en las orillas.
+// Corre despues de Movimiento, para corregir la velocidad que este puso.
+[DefaultExecutionOrder(100)]
+[RequireComponent(typeof(Rigidbody2D))]
 public class BorderManager : MonoBehaviour
 {
-    private Vector2 _min;
-    private Vector2 _max;
+    [Tooltip("Espacio extra que se deja en las orillas (en unidades).")]
+    public float margen = 0.05f;
 
-    private float _playerWidth;
-    private float _playerHeight;
-    private Collider2D _collider2D;
+    private Rigidbody2D rb;
+    private Collider2D colisionador;
+    private Camera cam;
 
     private void Start()
     {
-        // Bordes reales de la camara (funciona aunque la camara no este en 0,0)
-        Camera cam = Camera.main;
-        float distancia = Mathf.Abs(cam.transform.position.z - transform.position.z);
-        _min = cam.ViewportToWorldPoint(new Vector3(0, 0, distancia));
-        _max = cam.ViewportToWorldPoint(new Vector3(1, 1, distancia));
-
-        _collider2D = GetComponent<Collider2D>();
-        _playerWidth = _collider2D.bounds.extents.x;
-        _playerHeight = _collider2D.bounds.extents.y;
- 
+        rb = GetComponent<Rigidbody2D>();
+        colisionador = GetComponent<Collider2D>();
+        cam = Camera.main;
     }
 
-    private void LateUpdate()
+    private void FixedUpdate()
     {
-        Vector3 currentPosition = transform.position;
-        currentPosition.x = Mathf.Clamp(currentPosition.x, _min.x + _playerWidth, _max.x - _playerWidth);
-        currentPosition.y = Mathf.Clamp(currentPosition.y, _min.y + _playerHeight, _max.y - _playerHeight);
-        transform.position = currentPosition;
+        if (cam == null)
+        {
+            cam = Camera.main;
+            if (cam == null)
+                return;
+        }
+
+        // Bordes reales de la camara (se recalculan por si cambia la ventana)
+        float distancia = Mathf.Abs(cam.transform.position.z - transform.position.z);
+        Vector2 min = cam.ViewportToWorldPoint(new Vector3(0, 0, distancia));
+        Vector2 max = cam.ViewportToWorldPoint(new Vector3(1, 1, distancia));
+
+        // Medio tamaño de la mosca, medido desde su posicion
+        // (el collider puede no estar centrado y la mosca se voltea con la escala)
+        Vector2 pos = rb.position;
+        Vector2 izqAbajo = pos, derArriba = pos;
+        if (colisionador != null)
+        {
+            Bounds b = colisionador.bounds;
+            izqAbajo = (Vector2)b.min;
+            derArriba = (Vector2)b.max;
+        }
+
+        float minX = min.x + margen + (pos.x - izqAbajo.x);
+        float maxX = max.x - margen - (derArriba.x - pos.x);
+        float minY = min.y + margen + (pos.y - izqAbajo.y);
+        float maxY = max.y - margen - (derArriba.y - pos.y);
+
+        Vector2 limitada = new Vector2(
+            Mathf.Clamp(pos.x, minX, maxX),
+            Mathf.Clamp(pos.y, minY, maxY)
+        );
+
+        if (limitada != pos)
+            rb.position = limitada;
+
+        // Que el siguiente paso de fisica tampoco la saque: recortar la velocidad
+        Vector2 v = rb.linearVelocity;
+        Vector2 siguiente = limitada + v * Time.fixedDeltaTime;
+        Vector2 siguienteLimitada = new Vector2(
+            Mathf.Clamp(siguiente.x, minX, maxX),
+            Mathf.Clamp(siguiente.y, minY, maxY)
+        );
+        if (siguienteLimitada != siguiente)
+            rb.linearVelocity = (siguienteLimitada - limitada) / Time.fixedDeltaTime;
     }
 }
