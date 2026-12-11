@@ -14,6 +14,12 @@ public class GeneradorAtaques : MonoBehaviour
 
     [Header("Ataques")]
     public GameObject raqueta;
+    [Tooltip("Que tan grande se ve la raqueta (1 = tamaño del prefab).")]
+    public float escalaRaqueta = 1.8f;
+    [Tooltip("Velocidad de la raqueta (el prefab tiene 5).")]
+    public float velocidadRaqueta = 3.5f;
+    [Tooltip("Que tan rapido gira hacia la mosca. Bajo = movimiento suave.")]
+    public float giroRaqueta = 1.5f;
     public GameObject periodico;
     public GameObject nubeVenenoIzquierda;
     public GameObject nubeVenenoDerecha;
@@ -105,9 +111,8 @@ public class GeneradorAtaques : MonoBehaviour
             ? izquierda + margenBorde
             : derecha - margenBorde;
 
-        float y = Random.Range(abajo + 1f, arriba - 1f);
-
-        Vector3 posicion = new Vector3(x, y, 0);
+        // Sale a la altura de la mosca, no en un lugar al azar
+        Vector3 posicion = new Vector3(x, AlturaMosca(), 0);
 
         GameObject advertencia = Instantiate(
             trianguloAdvertencia,
@@ -115,16 +120,21 @@ public class GeneradorAtaques : MonoBehaviour
             Quaternion.identity
         );
 
-        yield return new WaitForSeconds(tiempoAdvertencia);
+        // La advertencia sigue la altura de la mosca mientras avisa
+        float t = 0f;
+        while (t < tiempoAdvertencia)
+        {
+            t += Time.deltaTime;
+            posicion.y = AlturaMosca();
+            if (advertencia != null)
+                advertencia.transform.position = posicion;
+            yield return null;
+        }
 
         Destroy(advertencia);
 
-        // Obtener la posición actual de Qui
-        Vector2 posicionPersonaje = personaje.position;
-
-        // Calcular la dirección hacia Qui
         Vector2 direccion = (
-            posicionPersonaje - (Vector2)posicion
+            (Vector2)personaje.position - (Vector2)posicion
         ).normalized;
 
         GameObject ataque = Instantiate(
@@ -133,13 +143,28 @@ public class GeneradorAtaques : MonoBehaviour
             Quaternion.identity
         );
 
+        ataque.transform.localScale *= escalaRaqueta;
+
         MovimientoAtaque movimiento =
             ataque.GetComponent<MovimientoAtaque>();
 
         if (movimiento != null)
         {
             movimiento.direccion = direccion;
+            movimiento.objetivo = personaje;
+            movimiento.seguirObjetivo = true;
+            movimiento.velocidad = velocidadRaqueta;
+            movimiento.velocidadGiro = giroRaqueta;
         }
+    }
+
+    float AlturaMosca()
+    {
+        return Mathf.Clamp(
+            personaje.position.y,
+            abajo + 1f,
+            arriba - 1f
+        );
     }
 
     // --------------------------------
