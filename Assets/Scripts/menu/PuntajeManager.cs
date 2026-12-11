@@ -18,19 +18,9 @@ public class PuntajeManager : MonoBehaviour
     public float DistanciaRecorrida => distanciaRecorrida;
     public int Monedas => monedas;
 
-    private EfectosMosca mosca;
-
-    private void Start()
-    {
-        mosca = FindFirstObjectByType<EfectosMosca>();
-    }
-
     private void Update()
     {
         // Calcula el avance mientras la partida está activa.
-        if (mosca != null && mosca.PartidaTerminada)
-            return;
-
         distanciaRecorrida += velocidadFondo * Time.deltaTime;
 
         ActualizarInterfaz();

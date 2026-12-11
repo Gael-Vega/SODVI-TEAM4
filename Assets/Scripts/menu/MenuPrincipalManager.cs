@@ -35,9 +35,6 @@ public class MenuPrincipalManager : MonoBehaviour
 
     public void Jugar()
     {
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirClick();
-
         if (iniciando)
             return;
 
@@ -69,25 +66,16 @@ public class MenuPrincipalManager : MonoBehaviour
 
     public void MostrarInstrucciones()
     {
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirClick();
-
         panelInstrucciones.SetActive(true);
     }
 
     public void CerrarInstrucciones()
     {
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirClick();
-
         panelInstrucciones.SetActive(false);
     }
 
     public void Salir()
     {
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirClick();
-
         Application.Quit();
 
         Debug.Log("Cerrando juego");

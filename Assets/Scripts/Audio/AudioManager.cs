@@ -15,9 +15,6 @@ public class AudioManager : MonoBehaviour
     public AudioClip menuPrincipal;
     public AudioClip menuPausa;
 
-    [Header("Musica de la cinematica inicial")]
-    public AudioClip musicaCinematica;
-
     [Header("Musica de persecucion")]
     public AudioClip persecucionAscendente;
     public AudioClip persecucionLoop;
@@ -54,24 +51,6 @@ public class AudioManager : MonoBehaviour
         musicaJuego.Stop();
         musicaJuego.clip = menuPrincipal;
         musicaJuego.loop = true;
-        musicaJuego.Play();
-    }
-
-    // MUSICA DE LA CINEMATICA INICIAL
-    public void ReproducirCinematica()
-    {
-        if (musicaCinematica == null)
-            return; // si no hay musica asignada, sigue la del menu
-
-        juegoPausado = false;
-        musicaPausa.Stop();
-
-        if (cambioMusica != null)
-            StopCoroutine(cambioMusica);
-
-        musicaJuego.Stop();
-        musicaJuego.clip = musicaCinematica;
-        musicaJuego.loop = false;
         musicaJuego.Play();
     }
 
@@ -136,19 +115,28 @@ public void ReanudarMusicaJuego()
 }
 
 // EFECTOS DE SONIDO
-    private void Efecto(AudioClip clip)
-    {
-        if (efectos != null && clip != null)
-            efectos.PlayOneShot(clip);
-    }
+public void ReproducirMoneda()
+{
+    efectos.PlayOneShot(sonidoMonedas);
+}
 
-    public void ReproducirMoneda() { Efecto(sonidoMonedas); }
+public void ReproducirPeriodico()
+{
+    efectos.PlayOneShot(sonidoPeriodico);
+}
 
-    public void ReproducirPeriodico() { Efecto(sonidoPeriodico); }
+public void ReproducirRaqueta()
+{
+    efectos.PlayOneShot(sonidoRaqueta);
+}
 
-    public void ReproducirRaqueta() { Efecto(sonidoRaqueta); }
+public void ReproducirLata()
+{
+    efectos.PlayOneShot(sonidoLata);
+}
 
-    public void ReproducirLata() { Efecto(sonidoLata); }
-
-    public void ReproducirClick() { Efecto(sonidoClick); }
+public void ReproducirClick()
+{
+    efectos.PlayOneShot(sonidoClick);
+}
 }

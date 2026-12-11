@@ -247,20 +247,13 @@ public class GeneradorAtaques : MonoBehaviour
 
     IEnumerator AtaquePeriodico()
     {
-        // El periodico no tiene aviso (el aviso es solo para la raqueta)
         yield return new WaitForSeconds(tiempoAdvertencia);
-
-        if (MoscaPerdio())
-            yield break;
 
         // Obtener la posición actual del personaje
         float x = personaje.position.x;
         float y = (arriba + abajo) / 2f;
 
         Vector3 posicionPeriodico = new Vector3(x, y, 0);
-
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirPeriodico();
 
         GameObject ataque = Instantiate(
             periodico,

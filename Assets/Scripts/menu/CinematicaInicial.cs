@@ -63,9 +63,6 @@ public class CinematicaInicial : MonoBehaviour
         if (hombre != null)
             hombre.enabled = false;
 
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirCinematica();
-
         StartCoroutine(AnimarFondo());
         StartCoroutine(Guion());
     }

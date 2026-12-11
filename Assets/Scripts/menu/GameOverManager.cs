@@ -41,9 +41,6 @@ public class GameOverManager : MonoBehaviour
 
     public void Reintentar()
     {
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirClick();
-
         // Reactivar el tiempo
         Time.timeScale = 1f;
 
@@ -55,9 +52,6 @@ public class GameOverManager : MonoBehaviour
 
     public void IrMenuPrincipal()
     {
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirClick();
-
         // Reactivar el tiempo
         Time.timeScale = 1f;
 
@@ -67,9 +61,6 @@ public class GameOverManager : MonoBehaviour
 
     public void Salir()
     {
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.ReproducirClick();
-
         // Reactivar el tiempo
         Time.timeScale = 1f;
 

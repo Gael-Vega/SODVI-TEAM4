@@ -729,7 +729,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 1
+  m_UiScaleMode: 0
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 800, y: 600}
@@ -1127,7 +1127,6 @@ MonoBehaviour:
   efectos: {fileID: 475536741}
   menuPrincipal: {fileID: 8300000, guid: 3c71835679f3e5242b322ebe95faaa58, type: 3}
   menuPausa: {fileID: 8300000, guid: f7521c76269ef9f4aa81dcb2014107e6, type: 3}
-  musicaCinematica: {fileID: 8300000, guid: 6169e04c1191bb445abf7d640e811c76, type: 3}
   persecucionAscendente: {fileID: 8300000, guid: 1a211043cb5637a4ba524b68e5eea79f, type: 3}
   persecucionLoop: {fileID: 8300000, guid: d058c72e6c606ec40a7ee1586b0182b3, type: 3}
   sonidoMonedas: {fileID: 8300000, guid: a198fd3554200b742a0aa206008008f5, type: 3}
@@ -1616,7 +1615,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 1
+  m_UiScaleMode: 0
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 800, y: 600}
@@ -2134,7 +2133,7 @@ MonoBehaviour:
   duracionIntro: 2
   panelInstrucciones: {fileID: 421490829}
   botonesMenu: {fileID: 152677922}
-  nombreEscenaJuego: CinematicaInicial
+  nombreEscenaJuego: Juego
 --- !u!1 &1405342777
 GameObject:
   m_ObjectHideFlags: 0
