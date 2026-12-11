@@ -29,6 +29,10 @@ public class EfectosMosca : MonoBehaviour
     public bool ControlesInvertidos { get; private set; }
     public float MultiplicadorVelocidad { get; private set; } = 1f;
     public bool PartidaTerminada { get; private set; }
+
+    // Como murio la mosca (para la foto del refri en el Game Over)
+    public enum CausaMuerte { Ninguna, Aplastada, Electrocutada }
+    public CausaMuerte Causa { get; private set; } = CausaMuerte.Ninguna;
     public int ImpactosPeriodico => impactosPeriodico;
 
     private bool recibiendoEfecto = false;
@@ -60,6 +64,7 @@ public class EfectosMosca : MonoBehaviour
         if (impactosPeriodico >= 3)
         {
             PartidaTerminada = true;
+            Causa = CausaMuerte.Aplastada;
 
             if (efectoActual != null)
                 StopCoroutine(efectoActual);
@@ -118,6 +123,7 @@ private IEnumerator EfectoPeriodico()
             return;
 
         PartidaTerminada = true;
+        Causa = CausaMuerte.Electrocutada;
 
         if (efectoActual != null)
             StopCoroutine(efectoActual);

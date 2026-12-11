@@ -11,7 +11,9 @@ using UnityEditor;
 // Arma la cinematica inicial con los sprites de Assets/Sprites/Menu:
 // - "fondo animacion inicial"  -> canasta de fruta (fondo, en loop)
 // - "cinematicaInicial"        -> la mosca (tags: Mosca Manos, CAMINANDO, escapando)
-// - "animacion hombre inicial" -> la sombra del hombre que llega y da el golpe con la chancla
+// - "moscaVol"                 -> la mosca volando cuando huye
+// - "animacion hombre "        -> la sombra del hombre que llega y levanta el periodico
+// - "animacion hombre inicial" -> el periodico que cae sobre la fruta
 // Al terminar (o al presionar Espacio / Enter / Esc / Start) carga la escena del juego.
 public class CinematicaInicial : MonoBehaviour
 {
@@ -19,27 +21,35 @@ public class CinematicaInicial : MonoBehaviour
     public SpriteRenderer fondo;
     public SpriteRenderer mosca;
     public SpriteRenderer hombre;
+    [Tooltip("El periodico del golpe (va encima de la sombra).")]
+    public SpriteRenderer golpe;
 
     [Header("Cuadros (se llenan solos en el editor)")]
     public Sprite[] cuadrosFondo;
     public Sprite[] cuadrosMosca;
     public Sprite[] cuadrosHombre;
+    public Sprite[] cuadrosGolpe;
+    public Sprite[] cuadrosVuelo;
+    [HideInInspector] public int versionCuadros = 0;
 
     [Header("Velocidad de cada animacion (segundos por cuadro)")]
     public float duracionCuadroFondo = 0.1f;
     public float duracionCuadroHombre = 0.1f;
     public float duracionManos = 0.11f;      // cuadros 1-4 de la mosca
     public float duracionMoscaResto = 0.15f; // cuadros 5-16 de la mosca
+    public float duracionVuelo = 0.05f;      // moscaVol
 
     [Header("Guion (segundos)")]
     [Tooltip("Cuanto tiempo se frota las manos al inicio.")]
     public float tiempoManos = 1.5f;
     [Tooltip("Cuanto tiempo camina sobre la fruta.")]
-    public float tiempoCaminando = 1.2f;
+    public float tiempoCaminando = 0.8f;
     [Tooltip("Cuanto se mueve a la derecha mientras camina (unidades).")]
-    public float distanciaCaminando = 0.35f;
+    public float distanciaCaminando = 0.25f;
+    [Tooltip("Ajuste al cambiar de 'escapando' a 'moscaVol' para que no brinque (unidades).")]
+    public Vector2 ajusteVuelo = new Vector2(0.55f, 0.15f);
     [Tooltip("Cuadro del hombre en el que la mosca se da cuenta y escapa (empieza en 0).")]
-    public int cuadroHombreSusto = 12;
+    public int cuadroHombreSusto = 8;
     [Tooltip("Velocidad con la que la mosca sale volando de la pantalla.")]
     public float velocidadHuida = 6f;
     [Tooltip("Tiempo que se queda el ultimo cuadro del golpe antes de pasar al juego.")]
@@ -62,6 +72,9 @@ public class CinematicaInicial : MonoBehaviour
 
         if (hombre != null)
             hombre.enabled = false;
+
+        if (golpe != null)
+            golpe.enabled = false;
 
         if (AudioManager.Instance != null)
             AudioManager.Instance.ReproducirCinematica();
@@ -172,16 +185,29 @@ public class CinematicaInicial : MonoBehaviour
     IEnumerator Huir()
     {
         Vector3 direccion = new Vector3(1f, 0.45f, 0f).normalized;
-        int c = ESCAPA_FIN - 1;
+        bool hayVuelo = cuadrosVuelo != null && cuadrosVuelo.Length > 0;
+        float duracion = hayVuelo ? duracionVuelo : duracionMoscaResto;
+        int c = 0;
         float t = 0f;
+
+        // Cambia al sprite de la mosca volando en el mismo lugar
+        if (hayVuelo && mosca != null)
+            mosca.transform.position += (Vector3)ajusteVuelo;
 
         while (mosca != null && t < 3f)
         {
-            PonerMosca(c);
-            c = c == ESCAPA_FIN ? ESCAPA_FIN - 1 : ESCAPA_FIN;
+            if (hayVuelo)
+            {
+                mosca.sprite = cuadrosVuelo[c % cuadrosVuelo.Length];
+            }
+            else
+            {
+                PonerMosca(c % 2 == 0 ? ESCAPA_FIN - 1 : ESCAPA_FIN);
+            }
+            c++;
 
             float paso = 0f;
-            while (paso < duracionMoscaResto)
+            while (paso < duracion)
             {
                 paso += Time.deltaTime;
                 t += Time.deltaTime;
@@ -212,6 +238,13 @@ public class CinematicaInicial : MonoBehaviour
         {
             cuadroHombreActual = i;
             hombre.sprite = cuadrosHombre[i];
+
+            // El periodico va en otro archivo con los mismos cuadros
+            if (golpe != null && cuadrosGolpe != null && i < cuadrosGolpe.Length)
+            {
+                golpe.enabled = true;
+                golpe.sprite = cuadrosGolpe[i];
+            }
             yield return new WaitForSeconds(duracionCuadroHombre);
         }
 
@@ -235,14 +268,19 @@ public class CinematicaInicial : MonoBehaviour
     // la primera vez que se abre la escena en Unity.
     const string RUTA_FONDO = "Assets/Sprites/Menu/fondo animacion inicial.ase";
     const string RUTA_MOSCA = "Assets/Sprites/Menu/cinematicaInicial.aseprite";
-    const string RUTA_HOMBRE = "Assets/Sprites/Menu/animacion hombre inicial.ase";
+    const string RUTA_HOMBRE = "Assets/Sprites/Menu/animacion hombre .ase";
+    const string RUTA_GOLPE = "Assets/Sprites/Menu/animacion hombre inicial.ase";
+    const string RUTA_VUELO = "Assets/Sprites/Menu/moscaVol.aseprite";
+    const int VERSION_CUADROS = 2; // subir este numero si cambian los sprites
 
     void OnValidate()
     {
         if (Application.isPlaying)
             return;
 
-        if (Vacio(cuadrosFondo) || Vacio(cuadrosMosca) || Vacio(cuadrosHombre))
+        if (versionCuadros < VERSION_CUADROS ||
+            Vacio(cuadrosFondo) || Vacio(cuadrosMosca) || Vacio(cuadrosHombre) ||
+            Vacio(cuadrosGolpe) || Vacio(cuadrosVuelo))
             EditorApplication.delayCall += LlenarCuadros;
     }
 
@@ -260,15 +298,20 @@ public class CinematicaInicial : MonoBehaviour
         cuadrosFondo = Cargar(RUTA_FONDO);
         cuadrosMosca = Cargar(RUTA_MOSCA);
         cuadrosHombre = Cargar(RUTA_HOMBRE);
+        cuadrosGolpe = Cargar(RUTA_GOLPE);
+        cuadrosVuelo = Cargar(RUTA_VUELO);
+        versionCuadros = VERSION_CUADROS;
 
         if (fondo != null && cuadrosFondo.Length > 0) fondo.sprite = cuadrosFondo[0];
         if (mosca != null && cuadrosMosca.Length > 0) mosca.sprite = cuadrosMosca[0];
         if (hombre != null && cuadrosHombre.Length > 0) hombre.sprite = cuadrosHombre[cuadrosHombre.Length - 1];
+        if (golpe != null && cuadrosGolpe.Length > 0) golpe.sprite = cuadrosGolpe[cuadrosGolpe.Length - 1];
 
         EditorUtility.SetDirty(this);
         if (fondo != null) EditorUtility.SetDirty(fondo);
         if (mosca != null) EditorUtility.SetDirty(mosca);
         if (hombre != null) EditorUtility.SetDirty(hombre);
+        if (golpe != null) EditorUtility.SetDirty(golpe);
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
     }
 

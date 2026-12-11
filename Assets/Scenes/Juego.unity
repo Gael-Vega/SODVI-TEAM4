@@ -1349,6 +1349,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameOverManager
   panelGameOver: {fileID: 1360059362}
+  fotoRefri: {fileID: 1209818983}
+  refriQuemada: {fileID: 0}
+  refriAplastada: {fileID: 0}
+  mosca: {fileID: 0}
   nombreEscenaMenu: MenuPrincipal
 --- !u!114 &626877082
 MonoBehaviour:
