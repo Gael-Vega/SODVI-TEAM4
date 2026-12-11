@@ -23,7 +23,7 @@ public class GeneradorAtaques : MonoBehaviour
     [Tooltip("Segundos que dura la raqueta (la animacion completa dura 1.15).")]
     public float duracionRaqueta = 1.2f;
     [Tooltip("Tamaño de la zona que pega, comparada con el dibujo (0.5 = la mitad).")]
-    public float zonaGolpeRaqueta = 0.5f;
+    public float zonaGolpeRaqueta = 0.9f;
     public GameObject periodico;
     public GameObject nubeVenenoIzquierda;
     public GameObject nubeVenenoDerecha;
@@ -142,8 +142,8 @@ public class GeneradorAtaques : MonoBehaviour
 
         Destroy(advertencia);
 
-        // La raqueta aparece en ese carril, a la altura (x) de la mosca, y da el golpe ahi
-        Vector3 posicion = new Vector3(PosicionMosca().x, yCarril, 0f);
+        // La raqueta aparece justo donde estaba el aviso
+        Vector3 posicion = posicionAviso;
 
         GameObject ataque = Instantiate(
             raqueta,
@@ -168,6 +168,15 @@ public class GeneradorAtaques : MonoBehaviour
         if (sprite != null && sprite.sprite != null)
         {
             ataque.transform.position += posicion - sprite.bounds.center;
+
+            // Si se sale de la pantalla, recorrerla lo justo para que se vea completa
+            Bounds b = sprite.bounds;
+            Vector3 ajuste = Vector3.zero;
+            if (b.max.x > derecha) ajuste.x = derecha - b.max.x;
+            if (b.min.x < izquierda) ajuste.x = izquierda - b.min.x;
+            if (b.max.y > arriba) ajuste.y = arriba - b.max.y;
+            if (b.min.y < abajo) ajuste.y = abajo - b.min.y;
+            ataque.transform.position += ajuste;
 
             // Poner la colision en el centro del dibujo
             CapsuleCollider2D capsula = ataque.GetComponent<CapsuleCollider2D>();
