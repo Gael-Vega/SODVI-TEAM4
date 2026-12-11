@@ -9,8 +9,9 @@ public class EfectosMosca : MonoBehaviour
 
     [Header("Duracion de los efectos")]
     public float duracionImpactoPeriodico = 0.30f;
-    public float duracionInvertido = 10f;
+    public float duracionInvertido = 7f;
     public float duracionVeneno = 7f;
+    public float duracionMareada = 7f;
     public float duracionElectrocucion = 1.5f;
     [Tooltip("Si el evento de la animacion no llega, el Game Over sale despues de estos segundos.")]
     public float respaldoGameOver = 3.5f;
@@ -80,25 +81,27 @@ public class EfectosMosca : MonoBehaviour
         efectoActual = StartCoroutine(EfectoPeriodico());
     }
 
-    private IEnumerator EfectoPeriodico()
-    {
-        recibiendoEfecto = true;
+private IEnumerator EfectoPeriodico()
+{
+    recibiendoEfecto = true;
 
-        animator.SetTrigger("impactoPeriodico");
+    animator.SetTrigger("impactoPeriodico");
 
-        yield return new WaitForSeconds(duracionImpactoPeriodico);
+    yield return new WaitForSeconds(duracionImpactoPeriodico);
 
-        ControlesInvertidos = true;
+    // Comienza Mareada y se invierten los controles.
+    ControlesInvertidos = true;
 
-        yield return new WaitForSeconds(duracionInvertido);
+    yield return new WaitForSeconds(duracionMareada);
 
-        ControlesInvertidos = false;
+    // Termina Mareada y se restauran los controles.
+    ControlesInvertidos = false;
 
-        animator.SetTrigger("finInvertido");
+    animator.SetTrigger("finInvertido");
 
-        recibiendoEfecto = false;
-        efectoActual = null;
-    }
+    recibiendoEfecto = false;
+    efectoActual = null;
+}
 
     private IEnumerator FinAplastamiento()
     {
@@ -147,6 +150,8 @@ public class EfectosMosca : MonoBehaviour
         StartCoroutine(CaidaQuemadura());
     }
 
+
+
     private IEnumerator CaidaQuemadura()
     {
         Rigidbody2D rb = GetComponent<Rigidbody2D>();
@@ -159,6 +164,12 @@ public class EfectosMosca : MonoBehaviour
 
         if (movimiento != null)
             movimiento.enabled = false;
+
+        // Desactivar los límites de la cámara
+        BorderManager border = GetComponent<BorderManager>();
+
+        if (border != null)
+                border.enabled = false;    
 
         // Activar gravedad
         rb.gravityScale = gravedadQuemadura;

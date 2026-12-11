@@ -48,6 +48,9 @@ public class GeneradorAtaques : MonoBehaviour
     [Header("Altura de los ataques")]
     public float margenBorde = 0.5f;
 
+    [Header("Posición del periódico")]
+    public float desplazamientoVerticalPeriodico = 2f;
+
     private EfectosMosca efectosMosca;
 
     private float izquierda;
@@ -255,7 +258,8 @@ public class GeneradorAtaques : MonoBehaviour
 
         // Obtener la posición actual del personaje
         float x = personaje.position.x;
-        float y = (arriba + abajo) / 2f;
+        float y = (arriba + abajo) / 2f
+        + desplazamientoVerticalPeriodico;
 
         Vector3 posicionPeriodico = new Vector3(x, y, 0);
 
@@ -270,7 +274,7 @@ public class GeneradorAtaques : MonoBehaviour
 
         // Desactivar desplazamiento
         MovimientoAtaque movimiento =
-            ataque.GetComponent<MovimientoAtaque>();
+        ataque.GetComponentInChildren<MovimientoAtaque>();
 
         if (movimiento != null)
         {
@@ -279,7 +283,7 @@ public class GeneradorAtaques : MonoBehaviour
 
         // Ajustar el tamaño a la pantalla
         SpriteRenderer sprite =
-        ataque.GetComponent<SpriteRenderer>();
+        ataque.GetComponentInChildren<SpriteRenderer>();
 
         if (sprite != null && sprite.sprite != null)
         {
@@ -308,7 +312,7 @@ public class GeneradorAtaques : MonoBehaviour
             yield return new WaitForSeconds(2.33f);
 
             Destroy(ataque);
-        }
+    }
 
     // --------------------------------
     // ATAQUE CON SPRAY
