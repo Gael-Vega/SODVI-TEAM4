@@ -16,14 +16,19 @@ public class GeneradorAtaques : MonoBehaviour
     public GameObject raqueta;
     [Tooltip("Que tan grande se ve la raqueta (1 = tamaño del prefab).")]
     public float escalaRaqueta = 1.8f;
-    [Tooltip("Segundos desde que aparece hasta que empieza el golpe (ahi se activa la colision).")]
-    public float inicioGolpeRaqueta = 0.4f;
-    [Tooltip("Segundos en que termina el golpe (ahi se apaga la colision).")]
-    public float finGolpeRaqueta = 1.05f;
-    [Tooltip("Segundos que dura la raqueta (la animacion completa dura 1.15).")]
-    public float duracionRaqueta = 1.2f;
-    [Tooltip("Tamaño de la zona que pega, comparada con el dibujo (0.5 = la mitad).")]
-    public float zonaGolpeRaqueta = 0.9f;
+    [Tooltip("Arrastra aqui el Animator Controller de 'Raqueta Electrica inicio' (flechita del archivo). Si esta vacio, se salta la animacion de inicio.")]
+    public RuntimeAnimatorController controladorInicioRaqueta;
+    [Tooltip("Segundos que dura la animacion de inicio (5 x 0.1 + 0.15).")]
+    public float duracionInicioRaqueta = 0.65f;
+    [Tooltip("Velocidad con la que la raqueta avanza en fila hacia la izquierda.")]
+    public float velocidadRaqueta = 6f;
+    [Tooltip("Tamaño de la colision comparada con el dibujo de la raqueta (1 = igual al dibujo).")]
+    public float colisionRaqueta = 1f;
+
+    // Medidas del dibujo de la raqueta en la animacion Movimiento (en unidades, sin escala).
+    // El dibujo esta a la izquierda del punto de apoyo del lienzo de 438x280.
+    private readonly Vector2 centroDibujoRaqueta = new Vector2(-1.09f, 1.445f);
+    private readonly Vector2 tamanoDibujoRaqueta = new Vector2(1.36f, 2.29f);
     public GameObject periodico;
     public GameObject nubeVenenoIzquierda;
     public GameObject nubeVenenoDerecha;
@@ -142,55 +147,47 @@ public class GeneradorAtaques : MonoBehaviour
 
         Destroy(advertencia);
 
-        // La raqueta aparece justo donde estaba el aviso
-        Vector3 posicion = posicionAviso;
-
         GameObject ataque = Instantiate(
             raqueta,
-            posicion,
+            Vector3.zero,
             Quaternion.identity
         );
 
         ataque.transform.localScale *= escalaRaqueta;
+        float escala = Mathf.Abs(ataque.transform.localScale.y);
+        Vector2 tamano = tamanoDibujoRaqueta * escala;
 
-        MovimientoAtaque movimiento =
-            ataque.GetComponent<MovimientoAtaque>();
+        // El dibujo de la raqueta queda donde estaba el aviso (sin salirse de la pantalla)
+        Vector3 centro = posicionAviso;
+        centro.x = Mathf.Min(centro.x, derecha - tamano.x / 2f);
+        centro.y = Mathf.Clamp(centro.y, abajo + tamano.y / 2f, arriba - tamano.y / 2f);
+        ataque.transform.position = centro - (Vector3)(centroDibujoRaqueta * escala);
 
+        // Movimiento: quieta durante el inicio, luego avanza en fila a la izquierda
+        MovimientoAtaque movimiento = ataque.GetComponent<MovimientoAtaque>();
         if (movimiento != null)
         {
             movimiento.desplazarse = false;
             movimiento.seguirObjetivo = false;
-            movimiento.voltearHorizontalmente = false;
+            movimiento.voltearHorizontalmente = false; // el dibujo ya mira a la izquierda
+            movimiento.direccion = Vector2.left;
+            movimiento.velocidad = velocidadRaqueta;
+            movimiento.tiempoVida = 60f; // la borramos nosotros al salir de la pantalla
         }
 
-        // Centrar el dibujo de la raqueta sobre la mosca
-        SpriteRenderer sprite = ataque.GetComponentInChildren<SpriteRenderer>();
-        if (sprite != null && sprite.sprite != null)
+        // Colision del tamaño del dibujo, apagada durante el inicio
+        Collider2D colision = ataque.GetComponent<Collider2D>();
+        CapsuleCollider2D capsula = colision as CapsuleCollider2D;
+        if (capsula != null)
         {
-            ataque.transform.position += posicion - sprite.bounds.center;
-
-            // Si se sale de la pantalla, recorrerla lo justo para que se vea completa
-            Bounds b = sprite.bounds;
-            Vector3 ajuste = Vector3.zero;
-            if (b.max.x > derecha) ajuste.x = derecha - b.max.x;
-            if (b.min.x < izquierda) ajuste.x = izquierda - b.min.x;
-            if (b.max.y > arriba) ajuste.y = arriba - b.max.y;
-            if (b.min.y < abajo) ajuste.y = abajo - b.min.y;
-            ataque.transform.position += ajuste;
-
-            // Poner la colision en el centro del dibujo
-            CapsuleCollider2D capsula = ataque.GetComponent<CapsuleCollider2D>();
-            if (capsula != null)
-            {
-                capsula.offset = sprite.sprite.bounds.center;
-                capsula.size = (Vector2)sprite.sprite.bounds.size * zonaGolpeRaqueta;
-                capsula.direction = CapsuleDirection2D.Horizontal;
-            }
+            capsula.offset = centroDibujoRaqueta;
+            capsula.size = tamanoDibujoRaqueta * colisionRaqueta;
+            capsula.direction = CapsuleDirection2D.Vertical;
         }
+        if (colision != null)
+            colision.enabled = false;
 
-        // Cuerpo fisico cinematico: asi Unity detecta el golpe aunque
-        // la mosca este quieta (su Rigidbody2D se "duerme" y no detecta
-        // colisiones que se encienden encima de ella).
+        // Cuerpo cinematico para que detecte a la mosca aunque este quieta
         Rigidbody2D cuerpo = ataque.GetComponent<Rigidbody2D>();
         if (cuerpo == null)
             cuerpo = ataque.AddComponent<Rigidbody2D>();
@@ -198,18 +195,40 @@ public class GeneradorAtaques : MonoBehaviour
         cuerpo.useFullKinematicContacts = true;
         cuerpo.sleepMode = RigidbodySleepMode2D.NeverSleep;
 
-        // La colision solo esta activa durante el golpe
         AtaqueMosca dano = ataque.GetComponent<AtaqueMosca>();
         if (dano != null)
         {
-            dano.usarVentanaDanio = true;
-            dano.inicioDanio = inicioGolpeRaqueta;
-            dano.finDanio = finGolpeRaqueta;
-            dano.destruirAlImpactar = false; // que termine el golpe aunque ya pego
+            dano.usarVentanaDanio = false;
+            dano.destruirAlImpactar = false;
         }
 
-        // Se quita al terminar la animacion
-        Destroy(ataque, duracionRaqueta);
+        // 1) Animacion de inicio (archivo "Raqueta Electrica inicio")
+        Animator animador = ataque.GetComponent<Animator>();
+        RuntimeAnimatorController controladorMovimiento =
+            animador != null ? animador.runtimeAnimatorController : null;
+
+        if (animador != null && controladorInicioRaqueta != null)
+        {
+            animador.runtimeAnimatorController = controladorInicioRaqueta;
+            yield return new WaitForSeconds(duracionInicioRaqueta);
+        }
+
+        if (ataque == null)
+            yield break;
+
+        // 2) Animacion de movimiento (archivo "Raqueta Electrica") y avanza en fila
+        if (animador != null && controladorMovimiento != null)
+            animador.runtimeAnimatorController = controladorMovimiento;
+
+        if (colision != null)
+            colision.enabled = true;
+
+        if (movimiento != null)
+            movimiento.desplazarse = true;
+
+        // Se borra cuando ya salio por la izquierda
+        float recorrido = (centro.x - izquierda) + tamano.x;
+        Destroy(ataque, recorrido / Mathf.Max(velocidadRaqueta, 0.1f) + 0.2f);
     }
 
     Vector3 PosicionMosca()
