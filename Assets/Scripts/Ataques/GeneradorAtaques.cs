@@ -119,6 +119,14 @@ public class GeneradorAtaques : MonoBehaviour
 
         Destroy(advertencia);
 
+        // Obtener la posición actual de Qui
+        Vector2 posicionPersonaje = personaje.position;
+
+        // Calcular la dirección hacia Qui
+        Vector2 direccion = (
+            posicionPersonaje - (Vector2)posicion
+        ).normalized;
+
         GameObject ataque = Instantiate(
             raqueta,
             posicion,
@@ -130,9 +138,7 @@ public class GeneradorAtaques : MonoBehaviour
 
         if (movimiento != null)
         {
-            movimiento.direccion = vieneIzquierda
-                ? Vector2.right
-                : Vector2.left;
+            movimiento.direccion = direccion;
         }
     }
 
@@ -167,36 +173,36 @@ public class GeneradorAtaques : MonoBehaviour
 
         // Ajustar el tamaño a la pantalla
         SpriteRenderer sprite =
-    ataque.GetComponent<SpriteRenderer>();
+        ataque.GetComponent<SpriteRenderer>();
 
-    if (sprite != null && sprite.sprite != null)
-    {
-        float alturaCamara = arriba - abajo;
-        float alturaDeseada = alturaCamara * 0.75f;
-
-        float alturaOriginal = sprite.bounds.size.y;
-
-        if (alturaOriginal > 0.001f)
+        if (sprite != null && sprite.sprite != null)
         {
-            float escala = alturaDeseada / alturaOriginal;
+            float alturaCamara = arriba - abajo;
+            float alturaDeseada = alturaCamara * 0.75f;
 
-            ataque.transform.localScale *= escala;
+            float alturaOriginal = sprite.bounds.size.y;
+
+            if (alturaOriginal > 0.001f)
+            {
+                float escala = alturaDeseada / alturaOriginal;
+
+                ataque.transform.localScale *= escala;
+            }
+            else
+            {
+                Debug.LogError("El sprite del periódico tiene altura 0.");
+            }
         }
         else
         {
-            Debug.LogError("El sprite del periódico tiene altura 0.");
+            Debug.LogError("El periódico no tiene SpriteRenderer o no tiene un sprite asignado.");
         }
-    }
-    else
-    {
-        Debug.LogError("El periódico no tiene SpriteRenderer o no tiene un sprite asignado.");
-    }
 
-        // Esperar a que termine la animación
-        yield return new WaitForSeconds(2.33f);
+            // Esperar a que termine la animación
+            yield return new WaitForSeconds(2.33f);
 
-        Destroy(ataque);
-    }
+            Destroy(ataque);
+        }
 
     // --------------------------------
     // ATAQUE CON SPRAY

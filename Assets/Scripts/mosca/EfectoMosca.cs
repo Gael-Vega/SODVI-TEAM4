@@ -13,6 +13,10 @@ public class EfectosMosca : MonoBehaviour
     public float duracionVeneno = 7f;
     public float duracionElectrocucion = 1.5f;
 
+    [Header("Caida durante quemadura")]
+    public float gravedadQuemadura = 2f;
+    public float duracionCaida = 2f;
+
     [Header("Velocidad durante el veneno")]
     public float multiplicadorVeneno = 0.65f;
 
@@ -114,6 +118,33 @@ public class EfectosMosca : MonoBehaviour
         yield return new WaitForSeconds(duracionElectrocucion);
 
         alTerminarElectrocucion.Invoke();
+    }
+
+    public void IniciarCaidaQuemadura()
+    {
+        StartCoroutine(CaidaQuemadura());
+    }
+
+    private IEnumerator CaidaQuemadura()
+    {
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+
+        if (rb == null)
+            yield break;
+
+        // Desactivar el control del personaje
+        Movimiento movimiento = GetComponent<Movimiento>();
+
+        if (movimiento != null)
+            movimiento.enabled = false;
+
+        // Activar gravedad
+        rb.gravityScale = gravedadQuemadura;
+
+        yield return new WaitForSeconds(duracionCaida);
+
+        // Restaurar gravedad original
+        rb.gravityScale = 0f;
     }
 
     // VENENO

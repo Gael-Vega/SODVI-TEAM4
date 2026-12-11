@@ -146,7 +146,7 @@ Transform:
   m_GameObject: {fileID: 21862367}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.6, y: 4.82, z: 0}
+  m_LocalPosition: {x: 0.47, y: 4.82, z: 0}
   m_LocalScale: {x: 9.3008995, y: 0.1947, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1276,8 +1276,8 @@ MonoBehaviour:
   personaje: {fileID: 7878350319919725888}
   incluirSpray: 0
   tiempoAdvertencia: 1
-  esperaMinima: 0.8
-  esperaMaxima: 2
+  esperaMinima: 0
+  esperaMaxima: 1.5
   margenBorde: 1
 --- !u!114 &626877083
 MonoBehaviour:
@@ -3830,11 +3830,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8069587655098208781, guid: e55e2b7cc25440f4aa7dd5473a80e5f3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.13
+      value: 0.44
       objectReference: {fileID: 0}
     - target: {fileID: 8069587655098208781, guid: e55e2b7cc25440f4aa7dd5473a80e5f3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.62
+      value: 0.28
       objectReference: {fileID: 0}
     - target: {fileID: 8069587655098208781, guid: e55e2b7cc25440f4aa7dd5473a80e5f3, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4428,6 +4428,8 @@ MonoBehaviour:
   duracionInvertido: 8
   duracionVeneno: 6
   duracionElectrocucion: 1.5
+  gravedadQuemadura: 2
+  duracionCaida: 2
   multiplicadorVeneno: 0.5
   alTerminarElectrocucion:
     m_PersistentCalls:
