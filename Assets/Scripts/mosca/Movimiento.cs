@@ -19,6 +19,7 @@ public class Movimiento : MonoBehaviour
     // Animator de la mosca: con W / S (o el stick hacia arriba/abajo) sale la animacion de burbujas.
     private Animator animador;
     private static readonly int ParamBurbujas = Animator.StringToHash("burbujas");
+    private bool tieneBurbujas;
 
     private void Start()
     {
@@ -28,6 +29,13 @@ public class Movimiento : MonoBehaviour
         animador = efectos != null && efectos.animator != null
             ? efectos.animator
             : GetComponentInChildren<Animator>();
+
+        // Solo usar "burbujas" si el Animator tiene ese parametro
+        tieneBurbujas = false;
+        if (animador != null)
+            foreach (AnimatorControllerParameter p in animador.parameters)
+                if (p.nameHash == ParamBurbujas && p.type == AnimatorControllerParameterType.Bool)
+                    tieneBurbujas = true;
     }
 
     private void Update()
@@ -71,7 +79,7 @@ public class Movimiento : MonoBehaviour
         }
 
         // Burbujas al moverse arriba o abajo (W / S)
-        if (animador != null)
+        if (animador != null && tieneBurbujas)
         {
             bool vertical = Mathf.Abs(movimiento.y) > 0.01f &&
                 (efectos == null || !efectos.PartidaTerminada);
