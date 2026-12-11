@@ -12,6 +12,9 @@ public class BorderManager : MonoBehaviour
     [Tooltip("Espacio extra que se deja en las orillas (en unidades).")]
     public float margen = 0.05f;
 
+    [Tooltip("Activado: la mosca choca con la orilla de abajo. Desactivado: puede salir por abajo.")]
+    public bool limitarAbajo = false;
+
     private Rigidbody2D rb;
     private Collider2D colisionador;
     private Camera cam;
@@ -50,7 +53,9 @@ public class BorderManager : MonoBehaviour
 
         float minX = min.x + margen + (pos.x - izqAbajo.x);
         float maxX = max.x - margen - (derArriba.x - pos.x);
-        float minY = min.y + margen + (pos.y - izqAbajo.y);
+        float minY = limitarAbajo
+            ? min.y + margen + (pos.y - izqAbajo.y)
+            : float.NegativeInfinity; // sin colision abajo
         float maxY = max.y - margen - (derArriba.y - pos.y);
 
         Vector2 limitada = new Vector2(
