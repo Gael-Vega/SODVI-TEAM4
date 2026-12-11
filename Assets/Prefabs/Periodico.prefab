@@ -95,7 +95,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AtaqueMosca
   tipoAtaque: 0
-  destruirAlImpactar: 1
+  destruirAlImpactar: 0
   usarVentanaDanio: 1
   inicioDanio: 0.75
   finDanio: 1.91

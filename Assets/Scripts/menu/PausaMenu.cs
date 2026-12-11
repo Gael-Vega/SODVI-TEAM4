@@ -65,6 +65,9 @@ public class PausaMenu : MonoBehaviour
 
     public void CambiarPausa()
     {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ReproducirClick();
+
         if (pausaPanel.activeSelf)
         {
             ReanudarJuego();
@@ -119,12 +122,18 @@ public class PausaMenu : MonoBehaviour
 
     public void ReiniciarJuego()
     {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ReproducirClick();
+
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void SalirJuego()
     {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ReproducirClick();
+
         Debug.Log("Cerrar juego");
         Application.Quit();
     }

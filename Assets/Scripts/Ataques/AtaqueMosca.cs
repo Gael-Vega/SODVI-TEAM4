@@ -70,6 +70,8 @@ public class AtaqueMosca : MonoBehaviour
                 break;
 
             case TipoAtaque.Raqueta:
+                if (AudioManager.Instance != null)
+                    AudioManager.Instance.ReproducirRaqueta();
                 efectos.RecibirRaqueta();
                 break;
 

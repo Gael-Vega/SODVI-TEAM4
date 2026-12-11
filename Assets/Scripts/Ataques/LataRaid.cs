@@ -207,6 +207,9 @@ public class LataRaid : MonoBehaviour
 
         GameObject nube = Instantiate(nubeVeneno, salida, Quaternion.identity);
 
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ReproducirLata();
+
         MovimientoAtaque movimiento = nube.GetComponent<MovimientoAtaque>();
 
         if (movimiento != null)
