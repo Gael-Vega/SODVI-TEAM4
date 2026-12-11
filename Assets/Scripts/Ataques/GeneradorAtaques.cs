@@ -43,6 +43,8 @@ public class GeneradorAtaques : MonoBehaviour
     [Header("Altura de los ataques")]
     public float margenBorde = 0.5f;
 
+    private EfectosMosca efectosMosca;
+
     private float izquierda;
     private float derecha;
     private float arriba;
@@ -56,6 +58,9 @@ public class GeneradorAtaques : MonoBehaviour
         }
 
         CalcularLimites();
+
+        if (personaje != null)
+            efectosMosca = personaje.GetComponentInParent<EfectosMosca>();
 
         StartCoroutine(SecuenciaAtaques());
     }
@@ -76,7 +81,7 @@ public class GeneradorAtaques : MonoBehaviour
 
     IEnumerator SecuenciaAtaques()
     {
-        while (true)
+        while (!MoscaPerdio())
         {
             float espera = Random.Range(
                 esperaMinima,
@@ -84,6 +89,10 @@ public class GeneradorAtaques : MonoBehaviour
             );
 
             yield return new WaitForSeconds(espera);
+
+            // Si perdio mientras esperaba, ya no lanzar mas ataques
+            if (MoscaPerdio())
+                yield break;
 
             // 0 = raqueta, 1 = periodico, 2 = spray (solo si incluirSpray esta activado)
             int ataque = Random.Range(0, incluirSpray ? 3 : 2);
@@ -101,6 +110,12 @@ public class GeneradorAtaques : MonoBehaviour
                 yield return StartCoroutine(AtaqueSpray());
             }
         }
+    }
+
+    bool MoscaPerdio()
+    {
+        return personaje == null ||
+            (efectosMosca != null && efectosMosca.PartidaTerminada);
     }
 
     // --------------------------------

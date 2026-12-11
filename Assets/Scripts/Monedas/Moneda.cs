@@ -8,8 +8,26 @@ public class Moneda : MonoBehaviour
     [Header("Animacion")]
     public float velocidadGiro = 180f;
 
+    private float limiteIzquierdo;
+
+    void Start()
+    {
+        Camera camara = Camera.main;
+
+        limiteIzquierdo = camara != null
+            ? camara.ViewportToWorldPoint(new Vector3(0, 0, 10)).x - 2f
+            : -50f;
+    }
+
     void Update()
     {
+        // Borrar la moneda cuando ya salio de la pantalla
+        if (transform.position.x < limiteIzquierdo)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         // La moneda se mueve hacia la izquierda
         transform.Translate(
             Vector2.left * velocidad * Time.deltaTime,

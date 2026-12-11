@@ -12,6 +12,8 @@ public class EfectosMosca : MonoBehaviour
     public float duracionInvertido = 10f;
     public float duracionVeneno = 7f;
     public float duracionElectrocucion = 1.5f;
+    [Tooltip("Si el evento de la animacion no llega, el Game Over sale despues de estos segundos.")]
+    public float respaldoGameOver = 3.5f;
 
     [Header("Caida durante quemadura")]
     public float gravedadQuemadura = 2f;
@@ -31,6 +33,17 @@ public class EfectosMosca : MonoBehaviour
     private int impactosPeriodico = 0;
 
     private Coroutine efectoActual;
+    private bool finAvisado = false;
+
+    // Llama al Game Over una sola vez, venga de donde venga
+    private void AvisarFin()
+    {
+        if (finAvisado)
+            return;
+
+        finAvisado = true;
+        alTerminarElectrocucion.Invoke();
+    }
 
     // PERIODICO
 
@@ -90,7 +103,7 @@ public class EfectosMosca : MonoBehaviour
     {
         yield return new WaitForSeconds(1.5f);
 
-        alTerminarElectrocucion.Invoke();
+        AvisarFin();
     }
 
     // RAQUETA ELECTRICA
@@ -105,19 +118,27 @@ public class EfectosMosca : MonoBehaviour
         if (efectoActual != null)
             StopCoroutine(efectoActual);
 
+        recibiendoEfecto = false;
+        ControlesInvertidos = false;
+        MultiplicadorVelocidad = 1f;
+
         animator.SetTrigger("ataqueRaqueta");
+
+        // Respaldo: si el evento FinalizarElectrocucion de la animacion
+        // no se ejecuta, el Game Over sale de todos modos.
+        StartCoroutine(FinElectrocucion());
     }
 
     public void FinalizarElectrocucion()
     {
-        alTerminarElectrocucion.Invoke();
+        AvisarFin();
     }
 
     private IEnumerator FinElectrocucion()
     {
-        yield return new WaitForSeconds(duracionElectrocucion);
+        yield return new WaitForSeconds(respaldoGameOver);
 
-        alTerminarElectrocucion.Invoke();
+        AvisarFin();
     }
 
     public void IniciarCaidaQuemadura()

@@ -9,8 +9,20 @@ public class PausaMenu : MonoBehaviour
     public GameObject opcionesBoton;
     public GameObject primerBoton;
 
+    private EfectosMosca mosca;
+
+    private void Start()
+    {
+        mosca = FindFirstObjectByType<EfectosMosca>();
+    }
+
     private void Update()
     {
+        // Si la mosca ya perdio, no se puede abrir la pausa
+        // (si no, al reanudar se quitaba el Game Over).
+        if (mosca != null && mosca.PartidaTerminada && !pausaPanel.activeSelf)
+            return;
+
         bool pulsarPausa = false;
 
         if (Keyboard.current != null &&
@@ -65,6 +77,9 @@ public class PausaMenu : MonoBehaviour
 
     public void PausaJuego()
     {
+        if (mosca != null && mosca.PartidaTerminada)
+            return;
+
         Time.timeScale = 0f;
 
         // Reproducir musica del menu de pausa.
