@@ -70,6 +70,13 @@ public class CinematicaInicial : MonoBehaviour
     {
         Time.timeScale = 1f;
 
+#if UNITY_EDITOR
+        // Si se entra a la cinematica desde el menu sin haber abierto/guardado
+        // esta escena, los cuadros pueden venir vacios: cargarlos aqui.
+        if (FaltanCuadros())
+            LlenarCuadros();
+#endif
+
         if (hombre != null)
             hombre.enabled = false;
 
@@ -109,7 +116,8 @@ public class CinematicaInicial : MonoBehaviour
         int i = 0;
         while (true)
         {
-            fondo.sprite = cuadrosFondo[i];
+            if (cuadrosFondo[i] != null)
+                fondo.sprite = cuadrosFondo[i];
             i = (i + 1) % cuadrosFondo.Length;
             yield return new WaitForSeconds(duracionCuadroFondo);
         }
@@ -122,7 +130,7 @@ public class CinematicaInicial : MonoBehaviour
 
     void PonerMosca(int cuadro)
     {
-        if (mosca != null && cuadrosMosca != null && cuadro < cuadrosMosca.Length)
+        if (mosca != null && cuadrosMosca != null && cuadro < cuadrosMosca.Length && cuadrosMosca[cuadro] != null)
             mosca.sprite = cuadrosMosca[cuadro];
     }
 
@@ -198,7 +206,9 @@ public class CinematicaInicial : MonoBehaviour
         {
             if (hayVuelo)
             {
-                mosca.sprite = cuadrosVuelo[c % cuadrosVuelo.Length];
+                Sprite v = cuadrosVuelo[c % cuadrosVuelo.Length];
+                if (v != null)
+                    mosca.sprite = v;
             }
             else
             {
@@ -237,13 +247,17 @@ public class CinematicaInicial : MonoBehaviour
         for (int i = 0; i < cuadrosHombre.Length; i++)
         {
             cuadroHombreActual = i;
-            hombre.sprite = cuadrosHombre[i];
+            if (cuadrosHombre[i] != null)
+                hombre.sprite = cuadrosHombre[i];
 
             // El periodico va en otro archivo con los mismos cuadros
-            if (golpe != null && cuadrosGolpe != null && i < cuadrosGolpe.Length)
+            // (los cuadros vacios no tienen sprite: en esos no se ve el periodico)
+            if (golpe != null && cuadrosGolpe != null)
             {
-                golpe.enabled = true;
-                golpe.sprite = cuadrosGolpe[i];
+                Sprite g = i < cuadrosGolpe.Length ? cuadrosGolpe[i] : null;
+                golpe.enabled = g != null;
+                if (g != null)
+                    golpe.sprite = g;
             }
             yield return new WaitForSeconds(duracionCuadroHombre);
         }
@@ -271,22 +285,27 @@ public class CinematicaInicial : MonoBehaviour
     const string RUTA_HOMBRE = "Assets/Sprites/Menu/animacion hombre .ase";
     const string RUTA_GOLPE = "Assets/Sprites/Menu/animacion hombre inicial.ase";
     const string RUTA_VUELO = "Assets/Sprites/Menu/moscaVol.aseprite";
-    const int VERSION_CUADROS = 2; // subir este numero si cambian los sprites
+    const int VERSION_CUADROS = 3; // subir este numero si cambian los sprites
 
     void OnValidate()
     {
         if (Application.isPlaying)
             return;
 
-        if (versionCuadros < VERSION_CUADROS ||
-            Vacio(cuadrosFondo) || Vacio(cuadrosMosca) || Vacio(cuadrosHombre) ||
-            Vacio(cuadrosGolpe) || Vacio(cuadrosVuelo))
+        if (FaltanCuadros())
             EditorApplication.delayCall += LlenarCuadros;
+    }
+
+    bool FaltanCuadros()
+    {
+        return versionCuadros < VERSION_CUADROS ||
+            Vacio(cuadrosFondo) || Vacio(cuadrosMosca) || Vacio(cuadrosHombre) ||
+            Vacio(cuadrosGolpe) || Vacio(cuadrosVuelo);
     }
 
     static bool Vacio(Sprite[] a)
     {
-        return a == null || a.Length == 0 || a[0] == null;
+        return a == null || a.Length == 0 || System.Array.TrueForAll(a, x => x == null);
     }
 
     [ContextMenu("Volver a cargar los cuadros")]
@@ -307,6 +326,9 @@ public class CinematicaInicial : MonoBehaviour
         if (hombre != null && cuadrosHombre.Length > 0) hombre.sprite = cuadrosHombre[cuadrosHombre.Length - 1];
         if (golpe != null && cuadrosGolpe.Length > 0) golpe.sprite = cuadrosGolpe[cuadrosGolpe.Length - 1];
 
+        if (Application.isPlaying)
+            return;
+
         EditorUtility.SetDirty(this);
         if (fondo != null) EditorUtility.SetDirty(fondo);
         if (mosca != null) EditorUtility.SetDirty(mosca);
@@ -315,12 +337,19 @@ public class CinematicaInicial : MonoBehaviour
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
     }
 
+    // Devuelve los sprites acomodados por numero de cuadro (Frame_N va en la posicion N).
+    // Los cuadros vacios de Aseprite no generan sprite y quedan en null.
     static Sprite[] Cargar(string ruta)
     {
-        return AssetDatabase.LoadAllAssetsAtPath(ruta)
-            .OfType<Sprite>()
-            .OrderBy(s => Numero(s.name))
-            .ToArray();
+        Sprite[] sprites = AssetDatabase.LoadAllAssetsAtPath(ruta).OfType<Sprite>().ToArray();
+        if (sprites.Length == 0)
+            return new Sprite[0];
+
+        int total = sprites.Max(sp => Numero(sp.name)) + 1;
+        Sprite[] cuadros = new Sprite[total];
+        foreach (Sprite sp in sprites)
+            cuadros[Numero(sp.name)] = sp;
+        return cuadros;
     }
 
     static int Numero(string nombre)
