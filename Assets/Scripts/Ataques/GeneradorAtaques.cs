@@ -16,14 +16,14 @@ public class GeneradorAtaques : MonoBehaviour
     public GameObject raqueta;
     [Tooltip("Que tan grande se ve la raqueta (1 = tamaño del prefab).")]
     public float escalaRaqueta = 1.8f;
-    [Tooltip("Velocidad de la raqueta (el prefab tiene 5).")]
-    public float velocidadRaqueta = 3.5f;
-    [Tooltip("Que tan rapido gira hacia la mosca. Bajo = movimiento suave.")]
-    public float giroRaqueta = 1.5f;
-    [Tooltip("Segundos que persigue a la mosca antes de dar el golpe.")]
-    public float persecucionRaqueta = 1.6f;
-    [Tooltip("Segundos que dura la raqueta (la animacion completa dura 2.25).")]
-    public float duracionRaqueta = 2.3f;
+    [Tooltip("Segundos desde que aparece hasta que empieza el golpe (ahi se activa la colision).")]
+    public float inicioGolpeRaqueta = 0.57f;
+    [Tooltip("Segundos en que termina el golpe (ahi se apaga la colision).")]
+    public float finGolpeRaqueta = 0.9f;
+    [Tooltip("Segundos que dura la raqueta (la animacion completa dura 1.15).")]
+    public float duracionRaqueta = 1.2f;
+    [Tooltip("Tamaño de la zona que pega, comparada con el dibujo (0.5 = la mitad).")]
+    public float zonaGolpeRaqueta = 0.5f;
     public GameObject periodico;
     public GameObject nubeVenenoIzquierda;
     public GameObject nubeVenenoDerecha;
@@ -109,37 +109,26 @@ public class GeneradorAtaques : MonoBehaviour
 
     IEnumerator AtaqueRaqueta()
     {
-        bool vieneIzquierda = Random.value < 0.5f;
-
-        float x = vieneIzquierda
-            ? izquierda + margenBorde
-            : derecha - margenBorde;
-
-        // Sale a la altura de la mosca, no en un lugar al azar
-        Vector3 posicion = new Vector3(x, AlturaMosca(), 0);
-
+        // El aviso aparece sobre la mosca y la va siguiendo
         GameObject advertencia = Instantiate(
             trianguloAdvertencia,
-            posicion,
+            PosicionMosca(),
             Quaternion.identity
         );
 
-        // La advertencia sigue la altura de la mosca mientras avisa
         float t = 0f;
         while (t < tiempoAdvertencia)
         {
             t += Time.deltaTime;
-            posicion.y = AlturaMosca();
             if (advertencia != null)
-                advertencia.transform.position = posicion;
+                advertencia.transform.position = PosicionMosca();
             yield return null;
         }
 
         Destroy(advertencia);
 
-        Vector2 direccion = (
-            (Vector2)personaje.position - (Vector2)posicion
-        ).normalized;
+        // La raqueta aparece donde esta la mosca y da el golpe ahi mismo (no se mueve)
+        Vector3 posicion = PosicionMosca();
 
         GameObject ataque = Instantiate(
             raqueta,
@@ -154,26 +143,50 @@ public class GeneradorAtaques : MonoBehaviour
 
         if (movimiento != null)
         {
-            movimiento.direccion = direccion;
-            movimiento.objetivo = personaje;
-            movimiento.seguirObjetivo = true;
-            movimiento.velocidad = velocidadRaqueta;
-            movimiento.velocidadGiro = giroRaqueta;
-            movimiento.tiempoSeguimiento = persecucionRaqueta;
+            movimiento.desplazarse = false;
+            movimiento.seguirObjetivo = false;
+            movimiento.voltearHorizontalmente = false;
         }
 
-        // Se quita al terminar la animacion para que no quede invisible pegando
+        // Centrar el dibujo de la raqueta sobre la mosca
+        SpriteRenderer sprite = ataque.GetComponentInChildren<SpriteRenderer>();
+        if (sprite != null && sprite.sprite != null)
+        {
+            ataque.transform.position += posicion - sprite.bounds.center;
+
+            // Poner la colision en el centro del dibujo
+            CapsuleCollider2D capsula = ataque.GetComponent<CapsuleCollider2D>();
+            if (capsula != null)
+            {
+                capsula.offset = sprite.sprite.bounds.center;
+                capsula.size = (Vector2)sprite.sprite.bounds.size * zonaGolpeRaqueta;
+                capsula.direction = CapsuleDirection2D.Horizontal;
+            }
+        }
+
+        // La colision solo esta activa durante el golpe
+        AtaqueMosca dano = ataque.GetComponent<AtaqueMosca>();
+        if (dano != null)
+        {
+            dano.usarVentanaDanio = true;
+            dano.inicioDanio = inicioGolpeRaqueta;
+            dano.finDanio = finGolpeRaqueta;
+            dano.destruirAlImpactar = false; // que termine el golpe aunque ya pego
+        }
+
+        // Se quita al terminar la animacion
         Destroy(ataque, duracionRaqueta);
     }
 
-    float AlturaMosca()
+    Vector3 PosicionMosca()
     {
-        return Mathf.Clamp(
-            personaje.position.y,
-            abajo + 1f,
-            arriba - 1f
+        return new Vector3(
+            Mathf.Clamp(personaje.position.x, izquierda + 1f, derecha - 1f),
+            Mathf.Clamp(personaje.position.y, abajo + 1f, arriba - 1f),
+            0f
         );
     }
+
 
     // --------------------------------
     // ATAQUE CON PERIODICO
