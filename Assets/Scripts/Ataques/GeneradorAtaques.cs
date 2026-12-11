@@ -109,26 +109,26 @@ public class GeneradorAtaques : MonoBehaviour
 
     IEnumerator AtaqueRaqueta()
     {
-        // El aviso aparece sobre la mosca y la va siguiendo
+        // Se elige un carril: 0 = arriba, 1 = centro, 2 = abajo
+        int carril = Random.Range(0, 3);
+        float altoCarril = (arriba - abajo) / 3f;
+        float yCarril = arriba - altoCarril * (carril + 0.5f);
+
+        // El aviso aparece en la orilla derecha: esquina superior, centro o esquina inferior
+        Vector3 posicionAviso = new Vector3(derecha - margenBorde, yCarril, 0f);
+
         GameObject advertencia = Instantiate(
             trianguloAdvertencia,
-            PosicionMosca(),
+            posicionAviso,
             Quaternion.identity
         );
 
-        float t = 0f;
-        while (t < tiempoAdvertencia)
-        {
-            t += Time.deltaTime;
-            if (advertencia != null)
-                advertencia.transform.position = PosicionMosca();
-            yield return null;
-        }
+        yield return new WaitForSeconds(tiempoAdvertencia);
 
         Destroy(advertencia);
 
-        // La raqueta aparece donde esta la mosca y da el golpe ahi mismo (no se mueve)
-        Vector3 posicion = PosicionMosca();
+        // La raqueta aparece en ese carril, a la altura (x) de la mosca, y da el golpe ahi
+        Vector3 posicion = new Vector3(PosicionMosca().x, yCarril, 0f);
 
         GameObject ataque = Instantiate(
             raqueta,
