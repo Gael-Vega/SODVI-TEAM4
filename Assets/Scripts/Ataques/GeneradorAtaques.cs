@@ -17,9 +17,9 @@ public class GeneradorAtaques : MonoBehaviour
     [Tooltip("Que tan grande se ve la raqueta (1 = tamaño del prefab).")]
     public float escalaRaqueta = 1.8f;
     [Tooltip("Segundos desde que aparece hasta que empieza el golpe (ahi se activa la colision).")]
-    public float inicioGolpeRaqueta = 0.57f;
+    public float inicioGolpeRaqueta = 0.4f;
     [Tooltip("Segundos en que termina el golpe (ahi se apaga la colision).")]
-    public float finGolpeRaqueta = 0.9f;
+    public float finGolpeRaqueta = 1.05f;
     [Tooltip("Segundos que dura la raqueta (la animacion completa dura 1.15).")]
     public float duracionRaqueta = 1.2f;
     [Tooltip("Tamaño de la zona que pega, comparada con el dibujo (0.5 = la mitad).")]
@@ -187,6 +187,16 @@ public class GeneradorAtaques : MonoBehaviour
                 capsula.direction = CapsuleDirection2D.Horizontal;
             }
         }
+
+        // Cuerpo fisico cinematico: asi Unity detecta el golpe aunque
+        // la mosca este quieta (su Rigidbody2D se "duerme" y no detecta
+        // colisiones que se encienden encima de ella).
+        Rigidbody2D cuerpo = ataque.GetComponent<Rigidbody2D>();
+        if (cuerpo == null)
+            cuerpo = ataque.AddComponent<Rigidbody2D>();
+        cuerpo.bodyType = RigidbodyType2D.Kinematic;
+        cuerpo.useFullKinematicContacts = true;
+        cuerpo.sleepMode = RigidbodySleepMode2D.NeverSleep;
 
         // La colision solo esta activa durante el golpe
         AtaqueMosca dano = ataque.GetComponent<AtaqueMosca>();

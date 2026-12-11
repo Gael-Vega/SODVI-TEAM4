@@ -44,6 +44,13 @@ public class AtaqueMosca : MonoBehaviour
         colisionador.enabled = false;
     }
 
+    // Si la mosca ya estaba dentro cuando se encendio la colision,
+    // tambien cuenta como golpe.
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        OnTriggerEnter2D(other);
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         EfectosMosca efectos = other.GetComponent<EfectosMosca>();
