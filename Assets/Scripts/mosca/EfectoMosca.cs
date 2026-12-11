@@ -28,6 +28,7 @@ public class EfectosMosca : MonoBehaviour
     public bool ControlesInvertidos { get; private set; }
     public float MultiplicadorVelocidad { get; private set; } = 1f;
     public bool PartidaTerminada { get; private set; }
+    public int ImpactosPeriodico => impactosPeriodico;
 
     private bool recibiendoEfecto = false;
     private int impactosPeriodico = 0;
